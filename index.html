@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CADTrack Materials</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly site-office tool that a first-time user can follow without training.
+   IDEA: the warehouse tally board and the supplier delivery receipt; hollow blocks stack as the app loads.
+   PICTURE: the working screens themselves; the Home workflow strip (Request, Approve, Receive, Use) is the map.
+   COLOUR and TYPE: blueprint blue sidebar, concrete-grey ground, safety-orange accent; Barlow Condensed + Barlow.
+   LAYOUT: fixed sidebar + sticky header; content up to 1180px; sidebar becomes a drawer below 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#efede8,#14171c);--card:light-dark(#fff,#1d2229);--ink:light-dark(#17212d,#e8ecf1);--mute:light-dark(#5a6472,#9ba6b4);
+--line:light-dark(#dcd9d2,#313945);--side:#1b3354;--blue:light-dark(#1f4a7a,#8fb6e6);--orange:#e8730c;--orangeSoft:light-dark(#fdeedf,#3a2a1a);
+--ok:light-dark(#1b6a3a,#72d39b);--okBg:light-dark(#e2f3e8,#17321f);--warn:light-dark(#8a5300,#f2c46d);--warnBg:light-dark(#fdf0d9,#392c14);
+--bad:light-dark(#a3191f,#ff8f8f);--badBg:light-dark(#fbe4e4,#3a1a1c);--info:light-dark(#1f4f8a,#9cc3f5);--infoBg:light-dark(#e3edf9,#17283c);
+--shadow:0 1px 2px rgba(20,30,45,.06),0 6px 18px rgba(20,30,45,.07)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+#loader{position:fixed;inset:0;z-index:100;background:var(--side);color:#fff;display:grid;place-items:center;text-align:center}
+#loader .box{width:min(340px,86vw)}
+#loader svg{width:150px;height:120px;display:block;margin:0 auto 10px}
+#loader h1{font:700 40px/1 "Barlow Condensed",sans-serif;margin:0}#loader h1 b{color:var(--orange)}
+#loader p{color:#c4d3e6;margin:8px 0 18px;font-size:15px;min-height:1.5em}
+.lbar{height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}.lbar i{display:block;height:100%;width:0;background:var(--orange);border-radius:99px}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100%}
+aside{background:var(--side);color:#dbe5f2;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px;z-index:30;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 8px 14px}
+.logo .mark{width:38px;height:38px;border-radius:9px;background:var(--orange);display:grid;place-items:center}
+.logo b{font:700 26px/1 "Barlow Condensed",sans-serif;color:#fff}.logo b em{font-style:normal;color:var(--orange)}
+.logo small{display:block;font-size:12px;color:#9fb3cc;margin-top:2px}
+.navgroup{font-size:12px;color:#8ea4c0;margin:14px 10px 6px}
+.nav{position:relative;display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;color:#dbe5f2;text-decoration:none;font-weight:600;min-height:44px;position:relative;z-index:1}
+.nav a:hover{background:rgba(255,255,255,.06)}
+.nav a[aria-current=page]{color:#fff}
+.nav a .badge{margin-left:auto;background:var(--orange);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;min-width:22px;text-align:center}
+.nav a .step{margin-left:auto;font-size:12px;font-weight:700;color:#9fb3cc;width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;flex:none}
+.nav a>span:not(.badge):not(.step){white-space:nowrap}
+.navind{position:absolute;left:0;right:0;top:0;height:44px;border-radius:9px;background:rgba(255,255,255,.12);border-left:4px solid var(--orange);z-index:0;pointer-events:none;display:none}
+.sidefoot{margin-top:auto;padding:12px 8px 0;border-top:1px solid rgba(255,255,255,.1);font-size:13px;color:#9fb3cc}
+.sidefoot button{width:100%;justify-content:flex-start;background:transparent;color:#dbe5f2;border:1px solid rgba(255,255,255,.18);margin-top:8px}
+.main{display:flex;flex-direction:column;min-height:100vh}
+header.top{position:sticky;top:0;z-index:20;background:light-dark(rgba(239,237,232,.92),rgba(20,23,28,.92));backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px clamp(14px,3vw,32px);min-height:68px}
+.iconbtn.burger{display:none}
+.ttl{flex:1}
+.ttl h1{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0}
+.ttl p{margin:0;color:var(--mute);font-size:14px}
+.actor{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 6px 4px 4px}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;flex:none}
+.actor select{border:0;background:transparent;min-height:36px;padding:0 4px;max-width:220px;font-weight:600;width:auto}
+.chip{font-size:13px;color:var(--mute);white-space:nowrap}
+.iconbtn{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+main#view{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:22px clamp(14px,3vw,32px) 48px}
+.scrim{display:none}
+.sr{position:absolute;left:-9999px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g2{display:grid;gap:16px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+h2{font:700 30px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px;text-wrap:balance}
+h3{font:700 20px/1.2 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:68ch}
+.guide{display:flex;gap:14px;flex-wrap:wrap;background:var(--infoBg);border:1px solid light-dark(#c9daf0,#28405e);border-radius:12px;padding:14px 16px;margin-bottom:18px;overflow:hidden}
+.guide b.t{display:block;color:var(--info);margin-bottom:6px}
+.guide ol{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px}
+.guide li{display:flex;gap:8px;align-items:flex-start;font-size:15px;max-width:360px}
+.guide li span{flex:none;width:24px;height:24px;border-radius:50%;background:var(--info);color:light-dark(#fff,#0e1b2b);font-weight:700;font-size:13px;display:grid;place-items:center}
+.guide .x{margin-left:auto;align-self:flex-start;background:transparent;border:0;color:var(--info);cursor:pointer;min-height:auto;padding:4px;font-size:14px;text-decoration:underline}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.fstep{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+.fstep .n{font-weight:700;font-size:13px;color:var(--mute)}
+.fstep .big{font:700 42px/1 "Barlow Condensed",sans-serif;color:var(--blue)}
+.fstep .lbl{font-weight:600}
+.fstep .hint{font-size:14px;color:var(--mute);flex:1}
+.fstep button{align-self:flex-start;margin-top:8px}
+.fstep.hot{border-color:var(--orange);box-shadow:0 0 0 3px var(--orangeSoft),var(--shadow)}
+.fstep .ico{position:absolute;right:14px;top:14px;color:var(--orange)}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi b{display:block;font:700 34px/1.05 "Barlow Condensed",sans-serif;white-space:nowrap}
+.kpi span{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:2px solid var(--line);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.s-Pending{background:var(--warnBg);color:var(--warn)}.s-Approved{background:var(--infoBg);color:var(--info)}
+.s-Rejected{background:var(--badBg);color:var(--bad)}.s-Delivered{background:var(--okBg);color:var(--ok)}
+.s-Partially{background:var(--infoBg);color:var(--info);outline:1px dashed currentColor;outline-offset:-1px}
+.s-Ongoing{background:var(--okBg);color:var(--ok)}.s-Planning{background:var(--warnBg);color:var(--warn)}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 5px}
+.help{font-size:13px;color:var(--mute);margin-top:4px}
+.field{margin-bottom:14px}
+select,input,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);min-height:44px}
+input:focus,select:focus{border-color:var(--blue)}
+.unit{position:relative}.unit input{padding-right:64px}.unit em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:14px;pointer-events:none;display:flex}
+.f2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;min-height:44px;padding:10px 16px;border-radius:9px;border:1px solid var(--blue);background:var(--blue);color:light-dark(#fff,#0e1b2b);cursor:pointer;transition:transform .12s}
+button:active{transform:scale(.97)}
+button.alt{background:var(--orange);border-color:var(--orange);color:#fff}
+button.ghost{background:transparent;color:var(--blue)}
+button.danger{background:transparent;border-color:var(--bad);color:var(--bad)}
+button.small{min-height:36px;padding:6px 12px;font-size:14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;width:0;background:var(--orange);border-radius:99px}
+.bar.ok i{background:var(--ok)}
+.muted{color:var(--mute);font-size:14px}
+.empty{text-align:center;padding:22px 12px;color:var(--mute)}
+.empty svg{width:44px;height:44px;color:var(--line);margin-bottom:4px}
+.term{background:none;border:0;border-bottom:1.5px dotted currentColor;padding:0;min-height:auto;color:inherit;font:inherit;cursor:help;border-radius:0;display:inline}
+.pick{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.pcard{text-align:left;display:block;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;width:100%;font-weight:400;box-shadow:var(--shadow)}
+.pcard[aria-pressed=true]{border-color:var(--orange);box-shadow:0 0 0 3px var(--orangeSoft)}
+.pcard b{display:block;font-size:16px}
+.cart{list-style:none;margin:0;padding:0}
+.cart li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.cart li span{flex:1}
+.err{background:var(--badBg);color:var(--bad);border-radius:10px;padding:12px 14px;margin-top:14px}
+.err details{margin-top:6px;font-size:14px}.err summary{cursor:pointer;font-weight:600}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--warnBg);color:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:16px}
+.banner span{flex:1;min-width:200px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--card);color:var(--ink);border-color:var(--line)}
+.tabs button[aria-selected=true]{background:var(--blue);color:light-dark(#fff,#0e1b2b);border-color:var(--blue)}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{display:flex;gap:10px;padding:7px 0;font-size:15px}
+.timeline li i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--orange);margin-top:7px}
+.hbar{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:8px;font-size:14px}
+.hbar .bar{height:16px}
+.scroll{overflow-x:auto}
+.foot{color:var(--mute);font-size:13px;margin-top:28px}
+.check svg{width:84px;height:84px;display:block;margin:6px auto 10px}
+.center{text-align:center}
+details summary{cursor:pointer;padding:6px 0}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 32px))}
+.toast{background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:10px;box-shadow:var(--shadow);font-size:15px}
+.toast.ok{background:var(--ok);color:#fff}
+#modal{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:16px}
+#modal .back{position:absolute;inset:0;background:rgba(10,18,30,.55)}
+#modal .dlg{position:relative;background:var(--card);border-radius:14px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#tour{position:fixed;inset:0;z-index:90;display:none}
+#tour .spot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(10,18,30,.6);pointer-events:none;outline:3px solid var(--orange)}
+#tour .tip{position:fixed;background:var(--card);border-radius:12px;padding:16px;width:min(340px,calc(100vw - 24px));box-shadow:0 12px 40px rgba(0,0,0,.3)}
+#tour .tip p{margin:4px 0 12px}
+#tour .tip .row{display:flex;gap:8px;align-items:center}
+#tour .tip .row .muted{flex:1}
+#pop{position:fixed;z-index:75;display:none;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:10px;font-size:14px;max-width:280px;box-shadow:var(--shadow)}
+
+.codewrap{position:relative;max-width:100%;overflow:hidden}
+details{max-width:100%;overflow:hidden}
+.codewrap .copyc{position:absolute;right:8px;top:8px;z-index:2;background:rgba(15,25,40,.85);color:#dbe5f2;border-color:#3b4a60}
+pre.code{margin:0;max-width:100%;background:#0f1a2a;color:#d6e2f0;border-radius:10px;padding:14px 16px;overflow:auto;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+pre.code .k{color:#ffb070;font-weight:600}pre.code .t{color:#8fd0ff}pre.code .s{color:#a8e6a1}pre.code .c{color:#7d8ea6;font-style:italic}pre.code .nu{color:#f5c66e}pre.code .f{color:#d9a6ff}
+pre.code.nums{padding-left:0}
+.codewrap pre.code{padding-top:46px}pre.code .ln{display:block;padding-right:16px;white-space:pre}pre.code .ln i{display:inline-block;width:46px;padding-right:12px;text-align:right;color:#56657c;font-style:normal;user-select:none}
+pre.code .ln.hit{background:rgba(232,115,12,.15)}
+.dbsplit{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+.tlist{display:flex;flex-direction:column;gap:4px;position:sticky;top:84px}
+.tlist button{justify-content:space-between;background:var(--card);color:var(--ink);border-color:var(--line);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.tlist button em{font-style:normal;color:var(--mute);font-size:12px}
+.tlist button[aria-pressed=true]{background:var(--blue);color:light-dark(#fff,#0e1b2b);border-color:var(--blue)}.tlist button[aria-pressed=true] em{color:inherit}
+.linkpill{border:0;min-height:auto;cursor:pointer;font:600 13px Barlow,sans-serif}
+table.rows{font-size:14px}table.rows td{white-space:nowrap}table.rows tr.newrow td{background:var(--warnBg)}
+h3.mono{font-size:19px;font-weight:700}
+.nul{color:var(--mute);font-style:italic;font-size:12px}
+.imgbtn{display:block;width:100%;padding:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:zoom-in}.imgbtn img{display:block;width:100%;height:auto}
+ol.steps{margin:0 0 10px;padding-left:20px}ol.steps li{margin-bottom:6px}ul.plain{margin:0;padding-left:18px}ul.plain li{margin-bottom:6px}
+@media(max-width:900px){.dbsplit{grid-template-columns:minmax(0,1fr)}.tlist{position:static;flex-direction:row;flex-wrap:wrap}}
+@media(max-width:900px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+ aside{position:fixed;left:0;top:0;bottom:0;width:270px;transform:translateX(-105%);transition:transform .25s}
+ body.navopen aside{transform:none}
+ body.navopen .scrim{display:block;position:fixed;inset:0;background:rgba(10,18,30,.45);z-index:25}
+ .iconbtn.burger{display:grid}
+ .chip{display:none}
+ .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .g2{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+ .actor select{max-width:110px}.ttl p{display:none}.ttl h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.actor select{max-width:96px}#tourBtn{display:none}
+ .flow{grid-template-columns:minmax(0,1fr)}
+ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute)}.stack td:empty{display:none}
+ .hbar{grid-template-columns:minmax(0,1fr) auto}.hbar .bar{grid-column:1/-1;grid-row:2}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="loader" role="status" aria-live="polite">
+  <div class="box">
+    <svg viewBox="0 0 150 120" aria-hidden="true">
+      <rect x="10" y="114" width="130" height="4" rx="2" fill="#6f86a6"/>
+      <g id="blocks" fill="#d9d6cf" stroke="#1b3354" stroke-width="2">
+        <g><rect x="15" y="88" width="38" height="24" rx="2"/><rect x="21" y="94" width="10" height="12" fill="#1b3354"/><rect x="37" y="94" width="10" height="12" fill="#1b3354"/></g>
+        <g><rect x="56" y="88" width="38" height="24" rx="2"/><rect x="62" y="94" width="10" height="12" fill="#1b3354"/><rect x="78" y="94" width="10" height="12" fill="#1b3354"/></g>
+        <g><rect x="97" y="88" width="38" height="24" rx="2"/><rect x="103" y="94" width="10" height="12" fill="#1b3354"/><rect x="119" y="94" width="10" height="12" fill="#1b3354"/></g>
+        <g><rect x="35" y="62" width="38" height="24" rx="2"/><rect x="41" y="68" width="10" height="12" fill="#1b3354"/><rect x="57" y="68" width="10" height="12" fill="#1b3354"/></g>
+        <g><rect x="76" y="62" width="38" height="24" rx="2"/><rect x="82" y="68" width="10" height="12" fill="#1b3354"/><rect x="98" y="68" width="10" height="12" fill="#1b3354"/></g>
+        <g fill="#e8730c"><rect x="56" y="36" width="38" height="24" rx="2"/><rect x="62" y="42" width="10" height="12" fill="#1b3354"/><rect x="78" y="42" width="10" height="12" fill="#1b3354"/></g>
+      </g>
+    </svg>
+    <h1>CAD<b>Track</b></h1>
+    <p id="ltext">Laying the foundation…</p>
+    <div class="lbar"><i id="lfill"></i></div>
+  </div>
+</div>
+
+<div class="shell">
+  <aside id="side" aria-label="Main menu">
+    <div class="logo"><div class="mark"><svg class="i" viewBox="0 0 24 24" style="color:#fff"><rect x="3" y="12" width="8" height="8" rx="1"/><rect x="13" y="12" width="8" height="8" rx="1"/><rect x="8" y="3" width="8" height="8" rx="1"/></svg></div><div><b>CAD<em>Track</em></b><small>Material tracking</small></div></div>
+    <div class="navgroup">Daily work</div>
+    <nav class="nav" id="nav1"></nav>
+    <div class="navgroup">Information</div>
+    <nav class="nav" id="nav2"></nav>
+    <div class="sidefoot">CAD Custom Builders<br>Dauin, Negros Oriental
+      <button id="resetBtn" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset demo data</button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <header class="top">
+      <button class="iconbtn burger" id="burger" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="ttl"><h1 id="ptitle">Home</h1><p id="psub"></p></div>
+      <span class="chip" id="today"></span>
+      <div class="actor" id="actorBox" title="Who is using the app right now"><span class="avatar" id="avatar"></span><label for="actor" class="sr">Acting as</label><select id="actor"></select></div>
+      <button class="iconbtn" id="tourBtn" aria-label="Start the guided tour" title="Guided tour"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg></button>
+      <button class="iconbtn" id="helpBtn" aria-label="Help" title="Help"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg></button>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="back"></div><div class="dlg" id="dlg"></div></div>
+<div id="tour"><div class="spot" id="spot"></div><div class="tip" id="tip"></div></div>
+<div id="pop" role="tooltip"></div>
+
+<script type="text/plain" id="sqlMain">
+-- =====================================================================
+-- CADTrack: A Relational Database System for Construction Material
+-- Request, Delivery, and Inventory Tracking at CAD Custom Builders
+-- Complete database script
+-- Schema (3NF) -> constraints -> advanced features -> sample data
+-- Target: MySQL 8.0+ / MariaDB 10.11+. Run on a clean server:
+--   mysql -u root -p < cadtrack.sql
+-- =====================================================================
+DROP DATABASE IF EXISTS cadtrack;
+CREATE DATABASE cadtrack CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE cadtrack;
+
+-- ---------------------------------------------------------------------
+-- 1. SCHEMA AND CONSTRAINTS
+-- ---------------------------------------------------------------------
+CREATE TABLE Project (
+  ProjectID     INT AUTO_INCREMENT PRIMARY KEY,
+  ProjectCode   VARCHAR(12)  NOT NULL,
+  ProjectName   VARCHAR(100) NOT NULL,
+  ClientName    VARCHAR(100) NOT NULL,
+  Location      VARCHAR(150) NOT NULL,
+  ProjectType   VARCHAR(12)  NOT NULL,
+  StartDate     DATE NOT NULL,
+  TargetEndDate DATE,
+  Status        VARCHAR(10)  NOT NULL DEFAULT 'Planning',
+  CONSTRAINT uq_project_code UNIQUE (ProjectCode),
+  CONSTRAINT chk_project_type CHECK (ProjectType IN ('Residential','Commercial','Renovation','Cabinetry')),
+  CONSTRAINT chk_project_status CHECK (Status IN ('Planning','Ongoing','On Hold','Completed')),
+  CONSTRAINT chk_project_dates CHECK (TargetEndDate IS NULL OR TargetEndDate >= StartDate)
+);
+
+-- Category is a fact about the kind of material, kept once (3NF).
+CREATE TABLE MaterialCategory (
+  CategoryID   INT AUTO_INCREMENT PRIMARY KEY,
+  CategoryName VARCHAR(50) NOT NULL,
+  CONSTRAINT uq_category_name UNIQUE (CategoryName)
+);
+
+CREATE TABLE Material (
+  MaterialID   INT AUTO_INCREMENT PRIMARY KEY,
+  CategoryID   INT NOT NULL,
+  MaterialCode VARCHAR(12)  NOT NULL,
+  MaterialName VARCHAR(100) NOT NULL,
+  Unit         VARCHAR(8)   NOT NULL,
+  CONSTRAINT uq_material_code UNIQUE (MaterialCode),
+  CONSTRAINT chk_material_unit CHECK (Unit IN ('bag','pc','cu.m','kg','sheet','length','roll','box','gal')),
+  CONSTRAINT fk_material_cat FOREIGN KEY (CategoryID) REFERENCES MaterialCategory(CategoryID)
+);
+
+CREATE TABLE Supplier (
+  SupplierID    INT AUTO_INCREMENT PRIMARY KEY,
+  SupplierName  VARCHAR(100) NOT NULL,
+  ContactPerson VARCHAR(100),
+  Phone         VARCHAR(20),
+  Address       VARCHAR(150),
+  CONSTRAINT uq_supplier_name UNIQUE (SupplierName)
+);
+
+CREATE TABLE Employee (
+  EmployeeID INT AUTO_INCREMENT PRIMARY KEY,
+  FullName   VARCHAR(100) NOT NULL,
+  Role       VARCHAR(12)  NOT NULL,
+  CONSTRAINT chk_emp_role CHECK (Role IN ('Engineer','Foreman','Warehouse','Purchasing','Manager'))
+);
+
+-- A request header belongs to one project; its lines are in RequestItem.
+CREATE TABLE MaterialRequest (
+  RequestID     INT AUTO_INCREMENT PRIMARY KEY,
+  ProjectID     INT NOT NULL,
+  RequestedBy   INT NOT NULL,
+  DateRequested DATE NOT NULL,
+  DateNeeded    DATE NOT NULL,
+  Status        VARCHAR(20) NOT NULL DEFAULT 'Pending',
+  ApprovedBy    INT,
+  DateDecided   DATE,
+  CONSTRAINT chk_req_status CHECK (Status IN ('Pending','Approved','Rejected','Partially Delivered','Delivered')),
+  CONSTRAINT chk_req_dates CHECK (DateNeeded >= DateRequested),
+  CONSTRAINT chk_req_decided CHECK (DateDecided IS NULL OR DateDecided >= DateRequested),
+  CONSTRAINT fk_req_project FOREIGN KEY (ProjectID) REFERENCES Project(ProjectID),
+  CONSTRAINT fk_req_by FOREIGN KEY (RequestedBy) REFERENCES Employee(EmployeeID),
+  CONSTRAINT fk_req_appr FOREIGN KEY (ApprovedBy) REFERENCES Employee(EmployeeID)
+);
+
+CREATE TABLE RequestItem (
+  RequestItemID INT AUTO_INCREMENT PRIMARY KEY,
+  RequestID     INT NOT NULL,
+  MaterialID    INT NOT NULL,
+  QtyRequested  DECIMAL(10,2) NOT NULL,
+  CONSTRAINT uq_request_material UNIQUE (RequestID, MaterialID),
+  CONSTRAINT chk_req_qty CHECK (QtyRequested > 0),
+  CONSTRAINT fk_ri_request FOREIGN KEY (RequestID) REFERENCES MaterialRequest(RequestID),
+  CONSTRAINT fk_ri_material FOREIGN KEY (MaterialID) REFERENCES Material(MaterialID)
+);
+
+-- One row per supplier delivery receipt (DR). A request may receive many.
+CREATE TABLE Delivery (
+  DeliveryID   INT AUTO_INCREMENT PRIMARY KEY,
+  RequestID    INT NOT NULL,
+  SupplierID   INT NOT NULL,
+  DRNumber     VARCHAR(20) NOT NULL,
+  DeliveryDate DATE NOT NULL,
+  ReceivedBy   INT NOT NULL,
+  CONSTRAINT uq_supplier_dr UNIQUE (SupplierID, DRNumber),
+  CONSTRAINT fk_del_request FOREIGN KEY (RequestID) REFERENCES MaterialRequest(RequestID),
+  CONSTRAINT fk_del_supplier FOREIGN KEY (SupplierID) REFERENCES Supplier(SupplierID),
+  CONSTRAINT fk_del_recv FOREIGN KEY (ReceivedBy) REFERENCES Employee(EmployeeID)
+);
+
+CREATE TABLE DeliveryItem (
+  DeliveryItemID INT AUTO_INCREMENT PRIMARY KEY,
+  DeliveryID     INT NOT NULL,
+  RequestItemID  INT NOT NULL,
+  QtyReceived    DECIMAL(10,2) NOT NULL,
+  UnitCostPHP    DECIMAL(12,2) NOT NULL,
+  CONSTRAINT uq_delivery_line UNIQUE (DeliveryID, RequestItemID),
+  CONSTRAINT chk_recv_qty CHECK (QtyReceived > 0),
+  CONSTRAINT chk_unit_cost CHECK (UnitCostPHP >= 0),
+  CONSTRAINT fk_di_delivery FOREIGN KEY (DeliveryID) REFERENCES Delivery(DeliveryID),
+  CONSTRAINT fk_di_reqitem FOREIGN KEY (RequestItemID) REFERENCES RequestItem(RequestItemID)
+);
+
+-- Materials released from the site store to the work (usage).
+CREATE TABLE MaterialIssue (
+  IssueID    INT AUTO_INCREMENT PRIMARY KEY,
+  ProjectID  INT NOT NULL,
+  MaterialID INT NOT NULL,
+  IssueDate  DATE NOT NULL,
+  QtyIssued  DECIMAL(10,2) NOT NULL,
+  IssuedBy   INT NOT NULL,
+  Purpose    VARCHAR(150),
+  CONSTRAINT chk_issue_qty CHECK (QtyIssued > 0),
+  CONSTRAINT fk_iss_project FOREIGN KEY (ProjectID) REFERENCES Project(ProjectID),
+  CONSTRAINT fk_iss_material FOREIGN KEY (MaterialID) REFERENCES Material(MaterialID),
+  CONSTRAINT fk_iss_by FOREIGN KEY (IssuedBy) REFERENCES Employee(EmployeeID)
+);
+
+-- Indexes for the reporting queries named in the paper.
+CREATE INDEX ix_req_project ON MaterialRequest (ProjectID, Status);
+CREATE INDEX ix_issue_proj_mat ON MaterialIssue (ProjectID, MaterialID);
+CREATE INDEX ix_delivery_date ON Delivery (DeliveryDate);
+
+-- ---------------------------------------------------------------------
+-- 2. ADVANCED FEATURES
+-- ---------------------------------------------------------------------
+DELIMITER //
+
+-- TRIGGER: a delivery can only be logged against an approved request
+-- and cannot be dated before the approval.
+CREATE TRIGGER trg_delivery_check
+BEFORE INSERT ON Delivery
+FOR EACH ROW
+BEGIN
+  DECLARE v_status VARCHAR(20);
+  DECLARE v_decided DATE;
+  SELECT Status, DateDecided INTO v_status, v_decided
+    FROM MaterialRequest WHERE RequestID = NEW.RequestID;
+  IF v_status NOT IN ('Approved','Partially Delivered') THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Request is not approved for delivery';
+  END IF;
+  IF NEW.DeliveryDate < v_decided THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Delivery date is earlier than approval date';
+  END IF;
+END//
+
+-- TRIGGER: a delivery line must belong to the same request and must not
+-- exceed the quantity still outstanding (no over-delivery).
+CREATE TRIGGER trg_delivery_item_check
+BEFORE INSERT ON DeliveryItem
+FOR EACH ROW
+BEGIN
+  DECLARE v_del_req INT;
+  DECLARE v_item_req INT;
+  DECLARE v_requested DECIMAL(10,2);
+  DECLARE v_received DECIMAL(10,2);
+  SELECT RequestID INTO v_del_req FROM Delivery WHERE DeliveryID = NEW.DeliveryID;
+  SELECT RequestID, QtyRequested INTO v_item_req, v_requested
+    FROM RequestItem WHERE RequestItemID = NEW.RequestItemID;
+  IF v_del_req <> v_item_req THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Item does not belong to this request';
+  END IF;
+  SELECT COALESCE(SUM(QtyReceived), 0) INTO v_received
+    FROM DeliveryItem WHERE RequestItemID = NEW.RequestItemID;
+  IF v_received + NEW.QtyReceived > v_requested THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantity exceeds outstanding balance';
+  END IF;
+END//
+
+-- TRIGGER: after each delivery line, set the request to Partially
+-- Delivered or Delivered automatically.
+CREATE TRIGGER trg_request_progress
+AFTER INSERT ON DeliveryItem
+FOR EACH ROW
+BEGIN
+  DECLARE v_req INT;
+  DECLARE v_open INT;
+  SELECT RequestID INTO v_req FROM RequestItem WHERE RequestItemID = NEW.RequestItemID;
+  SELECT COUNT(*) INTO v_open
+    FROM RequestItem ri
+    WHERE ri.RequestID = v_req
+      AND ri.QtyRequested > (SELECT COALESCE(SUM(di.QtyReceived), 0)
+                               FROM DeliveryItem di
+                              WHERE di.RequestItemID = ri.RequestItemID);
+  UPDATE MaterialRequest
+     SET Status = IF(v_open = 0, 'Delivered', 'Partially Delivered')
+   WHERE RequestID = v_req;
+END//
+
+-- TRIGGER: a project cannot issue more of a material than it has
+-- received and not yet issued (no negative stock).
+CREATE TRIGGER trg_issue_stock_check
+BEFORE INSERT ON MaterialIssue
+FOR EACH ROW
+BEGIN
+  DECLARE v_in DECIMAL(10,2);
+  DECLARE v_out DECIMAL(10,2);
+  SELECT COALESCE(SUM(di.QtyReceived), 0) INTO v_in
+    FROM DeliveryItem di
+    JOIN RequestItem ri     ON ri.RequestItemID = di.RequestItemID
+    JOIN MaterialRequest mr ON mr.RequestID = ri.RequestID
+   WHERE mr.ProjectID = NEW.ProjectID AND ri.MaterialID = NEW.MaterialID;
+  SELECT COALESCE(SUM(QtyIssued), 0) INTO v_out
+    FROM MaterialIssue
+   WHERE ProjectID = NEW.ProjectID AND MaterialID = NEW.MaterialID;
+  IF v_out + NEW.QtyIssued > v_in THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Insufficient project stock for this issue';
+  END IF;
+END//
+
+-- TRIGGER: the same material cannot be requested twice for one project
+-- while an earlier request for it is still awaiting approval. (Within one
+-- request, uq_request_material already blocks repeats.)
+CREATE TRIGGER trg_request_duplicate_check
+BEFORE INSERT ON RequestItem
+FOR EACH ROW
+BEGIN
+  DECLARE v_project INT;
+  DECLARE v_dupes INT;
+  SELECT ProjectID INTO v_project FROM MaterialRequest WHERE RequestID = NEW.RequestID;
+  SELECT COUNT(*) INTO v_dupes
+    FROM RequestItem ri
+    JOIN MaterialRequest mr ON mr.RequestID = ri.RequestID
+   WHERE mr.ProjectID = v_project
+     AND mr.Status = 'Pending'
+     AND ri.MaterialID = NEW.MaterialID
+     AND ri.RequestID <> NEW.RequestID;
+  IF v_dupes > 0 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Material is already on a pending request for this project';
+  END IF;
+END//
+
+-- TRIGGER: corrections to a delivery line are checked like new lines.
+-- The line cannot be moved, the new total cannot exceed what was
+-- requested, and a reduction cannot leave the project with negative stock.
+CREATE TRIGGER trg_delivery_item_update_check
+BEFORE UPDATE ON DeliveryItem
+FOR EACH ROW
+BEGIN
+  DECLARE v_requested DECIMAL(10,2);
+  DECLARE v_others DECIMAL(10,2);
+  DECLARE v_project INT;
+  DECLARE v_material INT;
+  DECLARE v_in DECIMAL(10,2);
+  DECLARE v_out DECIMAL(10,2);
+  IF NEW.DeliveryID <> OLD.DeliveryID OR NEW.RequestItemID <> OLD.RequestItemID THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'A delivery line cannot be moved to another delivery or item';
+  END IF;
+  SELECT ri.QtyRequested, mr.ProjectID, ri.MaterialID
+    INTO v_requested, v_project, v_material
+    FROM RequestItem ri JOIN MaterialRequest mr ON mr.RequestID = ri.RequestID
+   WHERE ri.RequestItemID = NEW.RequestItemID;
+  SELECT COALESCE(SUM(QtyReceived), 0) INTO v_others
+    FROM DeliveryItem
+   WHERE RequestItemID = NEW.RequestItemID AND DeliveryItemID <> OLD.DeliveryItemID;
+  IF v_others + NEW.QtyReceived > v_requested THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantity exceeds outstanding balance';
+  END IF;
+  IF NEW.QtyReceived < OLD.QtyReceived THEN
+    SELECT COALESCE(SUM(di.QtyReceived), 0) INTO v_in
+      FROM DeliveryItem di
+      JOIN RequestItem ri     ON ri.RequestItemID = di.RequestItemID
+      JOIN MaterialRequest mr ON mr.RequestID = ri.RequestID
+     WHERE mr.ProjectID = v_project AND ri.MaterialID = v_material;
+    SELECT COALESCE(SUM(QtyIssued), 0) INTO v_out
+      FROM MaterialIssue WHERE ProjectID = v_project AND MaterialID = v_material;
+    IF v_in - OLD.QtyReceived + NEW.QtyReceived < v_out THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Correction would leave negative project stock';
+    END IF;
+  END IF;
+END//
+
+-- TRIGGER: after a corrected delivery line, recompute the request status.
+CREATE TRIGGER trg_request_progress_update
+AFTER UPDATE ON DeliveryItem
+FOR EACH ROW
+BEGIN
+  DECLARE v_req INT;
+  DECLARE v_open INT;
+  SELECT RequestID INTO v_req FROM RequestItem WHERE RequestItemID = NEW.RequestItemID;
+  SELECT COUNT(*) INTO v_open
+    FROM RequestItem ri
+    WHERE ri.RequestID = v_req
+      AND ri.QtyRequested > (SELECT COALESCE(SUM(di.QtyReceived), 0)
+                               FROM DeliveryItem di
+                              WHERE di.RequestItemID = ri.RequestItemID);
+  UPDATE MaterialRequest
+     SET Status = IF(v_open = 0, 'Delivered', 'Partially Delivered')
+   WHERE RequestID = v_req;
+END//
+
+-- TRIGGER: delivery lines are permanent receipt records. A wrong quantity
+-- is corrected with UPDATE (checked above), never deleted.
+CREATE TRIGGER trg_delivery_item_no_delete
+BEFORE DELETE ON DeliveryItem
+FOR EACH ROW
+BEGIN
+  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Delivery lines cannot be deleted; correct the quantity instead';
+END//
+
+-- TRIGGER: corrections to a site issue are checked like new issues.
+CREATE TRIGGER trg_issue_update_check
+BEFORE UPDATE ON MaterialIssue
+FOR EACH ROW
+BEGIN
+  DECLARE v_in DECIMAL(10,2);
+  DECLARE v_others DECIMAL(10,2);
+  IF NEW.ProjectID <> OLD.ProjectID OR NEW.MaterialID <> OLD.MaterialID THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'An issue cannot be moved to another project or material';
+  END IF;
+  SELECT COALESCE(SUM(di.QtyReceived), 0) INTO v_in
+    FROM DeliveryItem di
+    JOIN RequestItem ri     ON ri.RequestItemID = di.RequestItemID
+    JOIN MaterialRequest mr ON mr.RequestID = ri.RequestID
+   WHERE mr.ProjectID = NEW.ProjectID AND ri.MaterialID = NEW.MaterialID;
+  SELECT COALESCE(SUM(QtyIssued), 0) INTO v_others
+    FROM MaterialIssue
+   WHERE ProjectID = NEW.ProjectID AND MaterialID = NEW.MaterialID AND IssueID <> OLD.IssueID;
+  IF v_others + NEW.QtyIssued > v_in THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Insufficient project stock for this issue';
+  END IF;
+END//
+
+-- TRANSACTION: approve a request all-or-nothing. Only a Pending request
+-- with at least one item can be approved, and only by an Engineer or
+-- Manager.
+CREATE PROCEDURE sp_approve_request(IN p_request INT, IN p_approver INT, IN p_date DATE)
+BEGIN
+  DECLARE v_status VARCHAR(20);
+  DECLARE v_role VARCHAR(12);
+  DECLARE v_items INT;
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION
+  BEGIN
+    ROLLBACK;
+    RESIGNAL;
+  END;
+  START TRANSACTION;
+  SELECT Status INTO v_status FROM MaterialRequest
+   WHERE RequestID = p_request FOR UPDATE;
+  IF v_status IS NULL OR v_status <> 'Pending' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Only a Pending request can be approved';
+  END IF;
+  SELECT Role INTO v_role FROM Employee WHERE EmployeeID = p_approver;
+  IF v_role IS NULL OR v_role NOT IN ('Engineer','Manager') THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Approver must be an Engineer or Manager';
+  END IF;
+  SELECT COUNT(*) INTO v_items FROM RequestItem WHERE RequestID = p_request;
+  IF v_items = 0 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Request has no items';
+  END IF;
+  UPDATE MaterialRequest
+     SET Status = 'Approved', ApprovedBy = p_approver, DateDecided = p_date
+   WHERE RequestID = p_request;
+  COMMIT;
+END//
+
+DELIMITER ;
+
+-- VIEW: request lines with requested, delivered and outstanding quantity.
+CREATE VIEW v_request_status AS
+SELECT mr.RequestID, p.ProjectCode, mr.Status AS RequestStatus, mr.DateNeeded,
+       m.MaterialCode, m.MaterialName, m.Unit,
+       ri.QtyRequested,
+       COALESCE(SUM(di.QtyReceived), 0) AS QtyDelivered,
+       ri.QtyRequested - COALESCE(SUM(di.QtyReceived), 0) AS QtyOutstanding
+FROM RequestItem ri
+JOIN MaterialRequest mr ON mr.RequestID = ri.RequestID
+JOIN Project p          ON p.ProjectID = mr.ProjectID
+JOIN Material m         ON m.MaterialID = ri.MaterialID
+LEFT JOIN DeliveryItem di ON di.RequestItemID = ri.RequestItemID
+GROUP BY mr.RequestID, p.ProjectCode, mr.Status, mr.DateNeeded,
+         m.MaterialCode, m.MaterialName, m.Unit, ri.RequestItemID, ri.QtyRequested;
+
+-- VIEW: stock on hand per project and material, with cost delivered.
+CREATE VIEW v_project_stock AS
+SELECT p.ProjectCode, m.MaterialCode, m.MaterialName, m.Unit,
+       d.QtyIn,
+       COALESCE(i.QtyOut, 0) AS QtyIssued,
+       d.QtyIn - COALESCE(i.QtyOut, 0) AS QtyOnHand,
+       d.CostPHP
+FROM (SELECT mr.ProjectID, ri.MaterialID,
+             SUM(di.QtyReceived) AS QtyIn,
+             CAST(SUM(di.QtyReceived * di.UnitCostPHP) AS DECIMAL(14,2)) AS CostPHP
+        FROM DeliveryItem di
+        JOIN RequestItem ri     ON ri.RequestItemID = di.RequestItemID
+        JOIN MaterialRequest mr ON mr.RequestID = ri.RequestID
+       GROUP BY mr.ProjectID, ri.MaterialID) d
+JOIN Project p  ON p.ProjectID = d.ProjectID
+JOIN Material m ON m.MaterialID = d.MaterialID
+LEFT JOIN (SELECT ProjectID, MaterialID, SUM(QtyIssued) AS QtyOut
+             FROM MaterialIssue GROUP BY ProjectID, MaterialID) i
+       ON i.ProjectID = d.ProjectID AND i.MaterialID = d.MaterialID;
+
+-- ---------------------------------------------------------------------
+-- 3. SAMPLE DATA (illustrative; loaded in dependency order)
+-- ---------------------------------------------------------------------
+INSERT INTO Project (ProjectCode, ProjectName, ClientName, Location, ProjectType, StartDate, TargetEndDate, Status) VALUES
+('CAD-26-011', 'Proposed Two Storey Residential Building with Swimming Pool and Perimeter Fence', 'Sps. R. Villanueva', 'Poblacion, Dauin, Negros Oriental', 'Residential', '2026-08-17', '2027-03-31', 'Ongoing'),
+('CAD-26-014', 'Amorganda Apartment Building', 'M. Teves', 'Bacong, Negros Oriental', 'Residential', '2026-09-28', '2027-05-28', 'Ongoing'),
+('CAD-26-017', 'Two Storey Commercial Building with Roof Deck', 'Seaside Cafe Co.', 'Rizal Blvd., Dumaguete City', 'Commercial', '2026-10-19', '2027-04-30', 'Ongoing'),
+('CAD-26-020', 'Salaya Project', 'L. Sy', 'Calindagan, Dumaguete City', 'Commercial', '2026-12-01', '2027-02-26', 'Planning');
+
+INSERT INTO MaterialCategory (CategoryName) VALUES
+('Cement and Aggregates'), ('Steel and Rebar'), ('Masonry'), ('Lumber and Boards'),
+('Electrical'), ('Plumbing'), ('Finishing'), ('Cabinet Hardware');
+
+INSERT INTO Material (CategoryID, MaterialCode, MaterialName, Unit) VALUES
+(1, 'CEM-40', 'Portland cement, 40 kg', 'bag'),
+(1, 'AGG-G34', 'Gravel, 3/4 in', 'cu.m'),
+(1, 'AGG-SND', 'Washed sand', 'cu.m'),
+(2, 'RB-10', 'Deformed bar, 10 mm x 6 m', 'pc'),
+(2, 'RB-12', 'Deformed bar, 12 mm x 6 m', 'pc'),
+(2, 'TW-16', 'G.I. tie wire, #16', 'kg'),
+(3, 'CHB-4', 'Concrete hollow block, 4 in', 'pc'),
+(4, 'PLY-M34', 'Marine plywood, 3/4 in', 'sheet'),
+(4, 'LUM-C23', 'Coco lumber, 2 x 3 x 10 ft', 'pc'),
+(4, 'BRD-L18', 'Laminated board, 18 mm', 'sheet'),
+(5, 'THHN-35', 'THHN wire, 3.5 mm sq (150 m)', 'roll'),
+(6, 'PVC-4', 'PVC sanitary pipe, 4 in x 3 m', 'length'),
+(7, 'TIL-60', 'Ceramic floor tile, 60 x 60 cm', 'box'),
+(7, 'PNT-LTX', 'Latex paint, white', 'gal'),
+(8, 'HNG-SC', 'Soft-close cabinet hinge', 'pc');
+
+INSERT INTO Supplier (SupplierName, ContactPerson, Phone, Address) VALUES
+('Southern Negros Builders Depot', 'A. Ramos', '0917-000-1101', 'Dumaguete City'),
+('Oriental Steel and Hardware', 'B. Cuenca', '0917-000-1102', 'Sibulan, Negros Oriental'),
+('Dauin Aggregates Supply', 'C. Elmido', '0917-000-1103', 'Dauin, Negros Oriental'),
+('Valencia Lumber and Boards', 'D. Pinili', '0917-000-1104', 'Valencia, Negros Oriental'),
+('Bayside Electrical and Plumbing', 'E. Tan', '0917-000-1105', 'Dumaguete City');
+
+INSERT INTO Employee (FullName, Role) VALUES
+('Engr. Carlo A. Dumaguing', 'Engineer'),   -- 1
+('Rogelio B. Sabanal', 'Foreman'),          -- 2
+('Nestor P. Alcala', 'Foreman'),            -- 3
+('Marites L. Ybanez', 'Warehouse'),         -- 4
+('Joan R. Catacutan', 'Purchasing'),        -- 5
+('Arch. Diane C. Aldecoa', 'Manager');      -- 6
+
+-- Requests R1-R3 approved earlier; R4 pending; R5 rejected.
+INSERT INTO MaterialRequest (ProjectID, RequestedBy, DateRequested, DateNeeded, Status, ApprovedBy, DateDecided) VALUES
+(1, 2, '2026-10-26', '2026-11-03', 'Approved', 1, '2026-10-27'),  -- R1 slab, 2F
+(2, 3, '2026-11-02', '2026-11-09', 'Approved', 1, '2026-11-03'),  -- R2 apartment
+(3, 3, '2026-11-04', '2026-11-12', 'Approved', 6, '2026-11-05'),  -- R3 commercial
+(1, 2, '2026-11-16', '2026-11-24', 'Pending', NULL, NULL),        -- R4 walls 2F
+(2, 3, '2026-11-10', '2026-11-17', 'Rejected', 1, '2026-11-11');  -- R5 duplicate
+
+INSERT INTO RequestItem (RequestID, MaterialID, QtyRequested) VALUES
+(1, 1, 180), (1, 2, 12), (1, 3, 10), (1, 5, 120), (1, 6, 25),     -- items 1-5
+(2, 7, 600), (2, 1, 40), (2, 13, 30), (2, 12, 8),                 -- items 6-9
+(3, 10, 14), (3, 15, 36), (3, 8, 4),                              -- items 10-12
+(4, 7, 1500), (4, 1, 90), (4, 4, 60),                             -- items 13-15
+(5, 1, 40);                                                       -- item 16
+
+-- Deliveries. R1 is split across suppliers and dates; the trigger moves
+-- R1 to Delivered, R2 to Partially Delivered, R3 to Delivered.
+INSERT INTO Delivery (RequestID, SupplierID, DRNumber, DeliveryDate, ReceivedBy) VALUES
+(1, 1, 'DR-50211', '2026-10-29', 4),   -- 1 cement
+(1, 3, 'AQ-0938',  '2026-10-30', 4),   -- 2 aggregates
+(1, 2, 'OS-7714',  '2026-10-31', 4),   -- 3 steel, partial
+(1, 2, 'OS-7741',  '2026-11-04', 4),   -- 4 steel, balance
+(2, 1, 'DR-50388', '2026-11-05', 4),   -- 5 CHB and cement
+(2, 5, 'BE-2210',  '2026-11-06', 4),   -- 6 pipes
+(3, 4, 'VL-1182',  '2026-11-07', 4),   -- 7 boards
+(3, 5, 'BE-2231',  '2026-11-07', 4);   -- 8 hinges
+
+INSERT INTO DeliveryItem (DeliveryID, RequestItemID, QtyReceived, UnitCostPHP) VALUES
+(1, 1, 180, 268.00),
+(2, 2, 12, 1450.00), (2, 3, 10, 1250.00),
+(3, 4, 80, 298.00), (3, 5, 25, 92.00),
+(4, 4, 40, 298.00),
+(5, 6, 600, 16.50), (5, 7, 40, 268.00),
+(6, 9, 8, 465.00),
+(7, 10, 14, 2180.00), (7, 12, 4, 1620.00),
+(8, 11, 36, 118.00);
+
+-- Site issues (usage). Each passes the stock-check trigger.
+INSERT INTO MaterialIssue (ProjectID, MaterialID, IssueDate, QtyIssued, IssuedBy, Purpose) VALUES
+(1, 1, '2026-11-05', 150, 4, '2F slab pour, grid A-C'),
+(1, 2, '2026-11-05', 11, 4, '2F slab pour, grid A-C'),
+(1, 3, '2026-11-05', 9, 4, '2F slab pour, grid A-C'),
+(1, 5, '2026-11-03', 120, 4, '2F slab reinforcement'),
+(1, 6, '2026-11-03', 22, 4, '2F slab reinforcement'),
+(2, 7, '2026-11-09', 420, 4, 'Ground-floor partition walls'),
+(2, 1, '2026-11-09', 28, 4, 'CHB laying and plaster'),
+(3, 10, '2026-11-10', 10, 4, 'Ground-floor shop counters'),
+(3, 15, '2026-11-12', 20, 4, 'Shop counter doors');
+
+-- Quick check after loading:
+-- SELECT RequestID, Status FROM MaterialRequest;
+-- SELECT * FROM v_request_status WHERE QtyOutstanding > 0;
+-- SELECT * FROM v_project_stock ORDER BY ProjectCode, MaterialCode;
+</script>
+<script type="text/plain" id="sqlTests">
+-- CADTrack demo tests. Run after a clean load of cadtrack.sql:
+--   mysql -u root -p --force -t cadtrack < cadtrack_demo_tests.sql
+USE cadtrack;
+
+SELECT 'CASE 1: RequestItem with QtyRequested = 0 (expect CHECK chk_req_qty to reject)' AS test;
+INSERT INTO RequestItem (RequestID, MaterialID, QtyRequested) VALUES (4, 14, 0);
+
+SELECT 'CASE 2: duplicate MaterialCode CEM-40 (expect UNIQUE uq_material_code to reject)' AS test;
+INSERT INTO Material (CategoryID, MaterialCode, MaterialName, Unit) VALUES (1, 'CEM-40', 'Cement duplicate', 'bag');
+
+SELECT 'CASE 3: Foreman tries to approve R4 (expect error, R4 stays Pending)' AS test;
+CALL sp_approve_request(4, 2, '2026-11-17');
+SELECT RequestID, Status, ApprovedBy FROM MaterialRequest WHERE RequestID = 4;
+
+SELECT 'CASE 4: Engineer approves R4 (expect Approved)' AS test;
+CALL sp_approve_request(4, 1, '2026-11-17');
+SELECT RequestID, Status, ApprovedBy, DateDecided FROM MaterialRequest WHERE RequestID = 4;
+
+SELECT 'CASE 5: approve R4 a second time (expect error, rollback)' AS test;
+CALL sp_approve_request(4, 6, '2026-11-18');
+SELECT RequestID, Status, ApprovedBy FROM MaterialRequest WHERE RequestID = 4;
+
+SELECT 'CASE 6: delivery against rejected R5 (expect trigger to reject)' AS test;
+INSERT INTO Delivery (RequestID, SupplierID, DRNumber, DeliveryDate, ReceivedBy) VALUES (5, 1, 'DR-50999', '2026-11-12', 4);
+
+SELECT 'CASE 7: delivery for R4 dated before its approval (expect trigger to reject)' AS test;
+INSERT INTO Delivery (RequestID, SupplierID, DRNumber, DeliveryDate, ReceivedBy) VALUES (4, 1, 'DR-50601', '2026-11-16', 4);
+
+SELECT 'CASE 8: partial delivery of 1,000 of 1,500 CHB for R4 (expect Partially Delivered)' AS test;
+INSERT INTO Delivery (RequestID, SupplierID, DRNumber, DeliveryDate, ReceivedBy) VALUES (4, 1, 'DR-50602', '2026-11-19', 4);
+SET @d1 = LAST_INSERT_ID();
+INSERT INTO DeliveryItem (DeliveryID, RequestItemID, QtyReceived, UnitCostPHP) VALUES (@d1, 13, 1000, 16.50);
+SELECT RequestID, Status FROM MaterialRequest WHERE RequestID = 4;
+
+SELECT 'CASE 9: deliver 600 more CHB when only 500 are outstanding (expect trigger to reject)' AS test;
+INSERT INTO Delivery (RequestID, SupplierID, DRNumber, DeliveryDate, ReceivedBy) VALUES (4, 1, 'DR-50610', '2026-11-20', 4);
+SET @d2 = LAST_INSERT_ID();
+INSERT INTO DeliveryItem (DeliveryID, RequestItemID, QtyReceived, UnitCostPHP) VALUES (@d2, 13, 600, 16.50);
+SELECT MaterialCode, QtyRequested, QtyDelivered, QtyOutstanding FROM v_request_status WHERE RequestID = 4 AND MaterialCode = 'CHB-4';
+
+SELECT 'CASE 10: deliver the balance of R4 (expect Delivered)' AS test;
+INSERT INTO DeliveryItem (DeliveryID, RequestItemID, QtyReceived, UnitCostPHP) VALUES (@d2, 13, 500, 16.50), (@d2, 14, 90, 268.00), (@d2, 15, 60, 205.00);
+SELECT RequestID, Status FROM MaterialRequest WHERE RequestID = 4;
+
+SELECT 'CASE 11: issue 200 CHB to CAD-26-014 when 180 are on hand (expect trigger to reject)' AS test;
+INSERT INTO MaterialIssue (ProjectID, MaterialID, IssueDate, QtyIssued, IssuedBy, Purpose) VALUES (2, 7, '2026-11-20', 200, 4, 'Perimeter fence');
+SELECT ProjectCode, MaterialCode, QtyIn, QtyIssued, QtyOnHand FROM v_project_stock WHERE ProjectCode = 'CAD-26-014' AND MaterialCode = 'CHB-4';
+
+SELECT 'CASE 12: delivery line that belongs to another request (expect trigger to reject)' AS test;
+INSERT INTO DeliveryItem (DeliveryID, RequestItemID, QtyReceived, UnitCostPHP) VALUES (@d2, 8, 5, 650.00);
+
+SELECT 'CASE 13: file R6 for CAD-26-011 with 10 gal latex paint (expect accepted, Pending)' AS test;
+INSERT INTO MaterialRequest (ProjectID, RequestedBy, DateRequested, DateNeeded) VALUES (1, 2, '2026-11-20', '2026-11-27');
+SET @r6 = LAST_INSERT_ID();
+INSERT INTO RequestItem (RequestID, MaterialID, QtyRequested) VALUES (@r6, 14, 10);
+SELECT RequestID, Status FROM MaterialRequest WHERE RequestID = @r6;
+
+SELECT 'CASE 14: second request R7 for the same paint on the same project while R6 is Pending (expect trigger to reject)' AS test;
+INSERT INTO MaterialRequest (ProjectID, RequestedBy, DateRequested, DateNeeded) VALUES (1, 3, '2026-11-20', '2026-11-28');
+SET @r7 = LAST_INSERT_ID();
+INSERT INTO RequestItem (RequestID, MaterialID, QtyRequested) VALUES (@r7, 14, 5);
+SELECT COUNT(*) AS R7_items FROM RequestItem WHERE RequestID = @r7;
+
+SELECT 'CASE 15: edit an R4 CHB delivery line from 1,000 to 1,200 so the total exceeds 1,500 (expect trigger to reject)' AS test;
+UPDATE DeliveryItem SET QtyReceived = 1200 WHERE DeliveryID = @d1 AND RequestItemID = 13;
+SELECT MaterialCode, QtyRequested, QtyDelivered FROM v_request_status WHERE RequestID = 4 AND MaterialCode = 'CHB-4';
+
+SELECT 'CASE 16: correct an R4 CHB line from 500 to 450 (expect accepted; R4 back to Partially Delivered)' AS test;
+UPDATE DeliveryItem SET QtyReceived = 450 WHERE DeliveryID = @d2 AND RequestItemID = 13;
+SELECT RequestID, Status FROM MaterialRequest WHERE RequestID = 4;
+SELECT MaterialCode, QtyDelivered, QtyOutstanding FROM v_request_status WHERE RequestID = 4 AND MaterialCode = 'CHB-4';
+
+SELECT 'CASE 17: cut the R1 cement receipt from 180 to 50 bags; with the 90 from R4 that leaves 140 received against 150 used (expect trigger to reject)' AS test;
+UPDATE DeliveryItem SET QtyReceived = 50 WHERE DeliveryID = 1 AND RequestItemID = 1;
+SELECT ProjectCode, MaterialCode, QtyIn, QtyIssued, QtyOnHand FROM v_project_stock WHERE ProjectCode = 'CAD-26-011' AND MaterialCode = 'CEM-40';
+
+SELECT 'CASE 18: edit a CHB issue on CAD-26-014 from 420 to 700 when 600 were received (expect trigger to reject)' AS test;
+UPDATE MaterialIssue SET QtyIssued = 700 WHERE ProjectID = 2 AND MaterialID = 7;
+SELECT ProjectCode, MaterialCode, QtyIn, QtyIssued, QtyOnHand FROM v_project_stock WHERE ProjectCode = 'CAD-26-014' AND MaterialCode = 'CHB-4';
+
+SELECT 'CASE 19: delete a delivery line (expect trigger to reject)' AS test;
+DELETE FROM DeliveryItem WHERE DeliveryID = 1 AND RequestItemID = 1;
+SELECT COUNT(*) AS delivery_lines FROM DeliveryItem;
+</script>
+<script type="text/plain" id="sqlRun">
++--------------------------------------------------------------------------------+
+| test                                                                           |
++--------------------------------------------------------------------------------+
+| CASE 1: RequestItem with QtyRequested = 0 (expect CHECK chk_req_qty to reject) |
++--------------------------------------------------------------------------------+
+--------------
+INSERT INTO RequestItem (RequestID, MaterialID, QtyRequested) VALUES (4, 14, 0)
+--------------
+
+ERROR 4025 (23000) at line 6: CONSTRAINT `chk_req_qty` failed for `cadtrack`.`RequestItem`
++----------------------------------------------------------------------------------+
+| test                                                                             |
++----------------------------------------------------------------------------------+
+| CASE 2: duplicate MaterialCode CEM-40 (expect UNIQUE uq_material_code to reject) |
++----------------------------------------------------------------------------------+
+--------------
+INSERT INTO Material (CategoryID, MaterialCode, MaterialName, Unit) VALUES (1, 'CEM-40', 'Cement duplicate', 'bag')
+--------------
+
+ERROR 1062 (23000) at line 9: Duplicate entry 'CEM-40' for key 'uq_material_code'
++----------------------------------------------------------------------+
+| test                                                                 |
++----------------------------------------------------------------------+
+| CASE 3: Foreman tries to approve R4 (expect error, R4 stays Pending) |
++----------------------------------------------------------------------+
+--------------
+CALL sp_approve_request(4, 2, '2026-11-17')
+--------------
+
+ERROR 1644 (45000) at line 12: Approver must be an Engineer or Manager
++-----------+---------+------------+
+| RequestID | Status  | ApprovedBy |
++-----------+---------+------------+
+|         4 | Pending |       NULL |
++-----------+---------+------------+
++------------------------------------------------+
+| test                                           |
++------------------------------------------------+
+| CASE 4: Engineer approves R4 (expect Approved) |
++------------------------------------------------+
++-----------+----------+------------+-------------+
+| RequestID | Status   | ApprovedBy | DateDecided |
++-----------+----------+------------+-------------+
+|         4 | Approved |          1 | 2026-11-17  |
++-----------+----------+------------+-------------+
++-----------------------------------------------------------+
+| test                                                      |
++-----------------------------------------------------------+
+| CASE 5: approve R4 a second time (expect error, rollback) |
++-----------------------------------------------------------+
+--------------
+CALL sp_approve_request(4, 6, '2026-11-18')
+--------------
+
+ERROR 1644 (45000) at line 20: Only a Pending request can be approved
++-----------+----------+------------+
+| RequestID | Status   | ApprovedBy |
++-----------+----------+------------+
+|         4 | Approved |          1 |
++-----------+----------+------------+
++-----------------------------------------------------------------+
+| test                                                            |
++-----------------------------------------------------------------+
+| CASE 6: delivery against rejected R5 (expect trigger to reject) |
++-----------------------------------------------------------------+
+--------------
+INSERT INTO Delivery (RequestID, SupplierID, DRNumber, DeliveryDate, ReceivedBy) VALUES (5, 1, 'DR-50999', '2026-11-12', 4)
+--------------
+
+ERROR 1644 (45000) at line 24: Request is not approved for delivery
++------------------------------------------------------------------------------+
+| test                                                                         |
++------------------------------------------------------------------------------+
+| CASE 7: delivery for R4 dated before its approval (expect trigger to reject) |
++------------------------------------------------------------------------------+
+--------------
+INSERT INTO Delivery (RequestID, SupplierID, DRNumber, DeliveryDate, ReceivedBy) VALUES (4, 1, 'DR-50601', '2026-11-16', 4)
+--------------
+
+ERROR 1644 (45000) at line 27: Delivery date is earlier than approval date
++------------------------------------------------------------------------------------+
+| test                                                                               |
++------------------------------------------------------------------------------------+
+| CASE 8: partial delivery of 1,000 of 1,500 CHB for R4 (expect Partially Delivered) |
++------------------------------------------------------------------------------------+
++-----------+---------------------+
+| RequestID | Status              |
++-----------+---------------------+
+|         4 | Partially Delivered |
++-----------+---------------------+
++---------------------------------------------------------------------------------------+
+| test                                                                                  |
++---------------------------------------------------------------------------------------+
+| CASE 9: deliver 600 more CHB when only 500 are outstanding (expect trigger to reject) |
++---------------------------------------------------------------------------------------+
+--------------
+INSERT INTO DeliveryItem (DeliveryID, RequestItemID, QtyReceived, UnitCostPHP) VALUES (@d2, 13, 600, 16.50)
+--------------
+
+ERROR 1644 (45000) at line 38: Quantity exceeds outstanding balance
++--------------+--------------+--------------+----------------+
+| MaterialCode | QtyRequested | QtyDelivered | QtyOutstanding |
++--------------+--------------+--------------+----------------+
+| CHB-4        |      1500.00 |      1000.00 |         500.00 |
++--------------+--------------+--------------+----------------+
++-------------------------------------------------------+
+| test                                                  |
++-------------------------------------------------------+
+| CASE 10: deliver the balance of R4 (expect Delivered) |
++-------------------------------------------------------+
++-----------+-----------+
+| RequestID | Status    |
++-----------+-----------+
+|         4 | Delivered |
++-----------+-----------+
++--------------------------------------------------------------------------------------+
+| test                                                                                 |
++--------------------------------------------------------------------------------------+
+| CASE 11: issue 200 CHB to CAD-26-014 when 180 are on hand (expect trigger to reject) |
++--------------------------------------------------------------------------------------+
+--------------
+INSERT INTO MaterialIssue (ProjectID, MaterialID, IssueDate, QtyIssued, IssuedBy, Purpose) VALUES (2, 7, '2026-11-20', 200, 4, 'Perimeter fence')
+--------------
+
+ERROR 1644 (45000) at line 46: Insufficient project stock for this issue
++-------------+--------------+--------+-----------+-----------+
+| ProjectCode | MaterialCode | QtyIn  | QtyIssued | QtyOnHand |
++-------------+--------------+--------+-----------+-----------+
+| CAD-26-014  | CHB-4        | 600.00 |    420.00 |    180.00 |
++-------------+--------------+--------+-----------+-----------+
++-----------------------------------------------------------------------------------+
+| test                                                                              |
++-----------------------------------------------------------------------------------+
+| CASE 12: delivery line that belongs to another request (expect trigger to reject) |
++-----------------------------------------------------------------------------------+
+--------------
+INSERT INTO DeliveryItem (DeliveryID, RequestItemID, QtyReceived, UnitCostPHP) VALUES (@d2, 8, 5, 650.00)
+--------------
+
+ERROR 1644 (45000) at line 50: Item does not belong to this request
++------------------------------------------------------------------------------------+
+| test                                                                               |
++------------------------------------------------------------------------------------+
+| CASE 13: file R6 for CAD-26-011 with 10 gal latex paint (expect accepted, Pending) |
++------------------------------------------------------------------------------------+
++-----------+---------+
+| RequestID | Status  |
++-----------+---------+
+|         6 | Pending |
++-----------+---------+
++------------------------------------------------------------------------------------------------------------------+
+| test                                                                                                             |
++------------------------------------------------------------------------------------------------------------------+
+| CASE 14: second request R7 for the same paint on the same project while R6 is Pending (expect trigger to reject) |
++------------------------------------------------------------------------------------------------------------------+
+--------------
+INSERT INTO RequestItem (RequestID, MaterialID, QtyRequested) VALUES (@r7, 14, 5)
+--------------
+
+ERROR 1644 (45000) at line 61: Material is already on a pending request for this project
++----------+
+| R7_items |
++----------+
+|        0 |
++----------+
++-----------------------------------------------------------------------------------------------------------------+
+| test                                                                                                            |
++-----------------------------------------------------------------------------------------------------------------+
+| CASE 15: edit an R4 CHB delivery line from 1,000 to 1,200 so the total exceeds 1,500 (expect trigger to reject) |
++-----------------------------------------------------------------------------------------------------------------+
+--------------
+UPDATE DeliveryItem SET QtyReceived = 1200 WHERE DeliveryID = @d1 AND RequestItemID = 13
+--------------
+
+ERROR 1644 (45000) at line 65: Quantity exceeds outstanding balance
++--------------+--------------+--------------+
+| MaterialCode | QtyRequested | QtyDelivered |
++--------------+--------------+--------------+
+| CHB-4        |      1500.00 |      1500.00 |
++--------------+--------------+--------------+
++---------------------------------------------------------------------------------------------------+
+| test                                                                                              |
++---------------------------------------------------------------------------------------------------+
+| CASE 16: correct an R4 CHB line from 500 to 450 (expect accepted; R4 back to Partially Delivered) |
++---------------------------------------------------------------------------------------------------+
++-----------+---------------------+
+| RequestID | Status              |
++-----------+---------------------+
+|         4 | Partially Delivered |
++-----------+---------------------+
++--------------+--------------+----------------+
+| MaterialCode | QtyDelivered | QtyOutstanding |
++--------------+--------------+----------------+
+| CHB-4        |      1450.00 |          50.00 |
++--------------+--------------+----------------+
++--------------------------------------------------------------------------------------------------------------------------------------------------+
+| test                                                                                                                                             |
++--------------------------------------------------------------------------------------------------------------------------------------------------+
+| CASE 17: cut the R1 cement receipt from 180 to 50 bags; with the 90 from R4 that leaves 140 received against 150 used (expect trigger to reject) |
++--------------------------------------------------------------------------------------------------------------------------------------------------+
+--------------
+UPDATE DeliveryItem SET QtyReceived = 50 WHERE DeliveryID = 1 AND RequestItemID = 1
+--------------
+
+ERROR 1644 (45000) at line 74: Correction would leave negative project stock
++-------------+--------------+--------+-----------+-----------+
+| ProjectCode | MaterialCode | QtyIn  | QtyIssued | QtyOnHand |
++-------------+--------------+--------+-----------+-----------+
+| CAD-26-011  | CEM-40       | 270.00 |    150.00 |    120.00 |
++-------------+--------------+--------+-----------+-----------+
++-----------------------------------------------------------------------------------------------------------+
+| test                                                                                                      |
++-----------------------------------------------------------------------------------------------------------+
+| CASE 18: edit a CHB issue on CAD-26-014 from 420 to 700 when 600 were received (expect trigger to reject) |
++-----------------------------------------------------------------------------------------------------------+
+--------------
+UPDATE MaterialIssue SET QtyIssued = 700 WHERE ProjectID = 2 AND MaterialID = 7
+--------------
+
+ERROR 1644 (45000) at line 78: Insufficient project stock for this issue
++-------------+--------------+--------+-----------+-----------+
+| ProjectCode | MaterialCode | QtyIn  | QtyIssued | QtyOnHand |
++-------------+--------------+--------+-----------+-----------+
+| CAD-26-014  | CHB-4        | 600.00 |    420.00 |    180.00 |
++-------------+--------------+--------+-----------+-----------+
++------------------------------------------------------------+
+| test                                                       |
++------------------------------------------------------------+
+| CASE 19: delete a delivery line (expect trigger to reject) |
++------------------------------------------------------------+
+--------------
+DELETE FROM DeliveryItem WHERE DeliveryID = 1 AND RequestItemID = 1
+--------------
+
+ERROR 1644 (45000) at line 82: Delivery lines cannot be deleted; correct the quantity instead
++----------------+
+| delivery_lines |
++----------------+
+|             16 |
++----------------+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+{
+/* ---------- motion helper: GSAP when available, instant otherwise ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HAS=!!window.gsap&&!RM;
+const endState=(t,v)=>{const els=typeof t==='string'?document.querySelectorAll(t):(t instanceof Element?[t]:(t||[]));for(const e of els){if(!e)continue;if(v.opacity!=null)e.style.opacity=v.opacity;if(v.width!=null)e.style.width=v.width;}if(v.onComplete)v.onComplete();};
+const G=HAS?gsap:{to:endState,fromTo:(t,a,b)=>endState(t,b),set:endState};
+
+/* ---------- data (mirrors the sample data in cadtrack.sql) ---------- */
+const TODAY='2026-11-20';
+const SEED={
+ projects:[[1,'CAD-26-011','Proposed Two Storey Residential Building with Swimming Pool and Perimeter Fence','Sps. R. Villanueva','Poblacion, Dauin, Negros Oriental','Residential','Ongoing','2026-08-17','2027-03-31'],[2,'CAD-26-014','Amorganda Apartment Building','M. Teves','Bacong, Negros Oriental','Residential','Ongoing','2026-09-28','2027-05-28'],[3,'CAD-26-017','Two Storey Commercial Building with Roof Deck','Seaside Cafe Co.','Rizal Blvd., Dumaguete City','Commercial','Ongoing','2026-10-19','2027-04-30'],[4,'CAD-26-020','Salaya Project','L. Sy','Calindagan, Dumaguete City','Commercial','Planning','2026-12-01','2027-02-26']].map(([id,code,name,client,loc,type,status,start,end])=>({id,code,name,client,loc,type,status,start,end})),
+ categories:['Cement and Aggregates','Steel and Rebar','Masonry','Lumber and Boards','Electrical','Plumbing','Finishing','Cabinet Hardware'],
+ materials:[[1,1,'CEM-40','Portland cement, 40 kg','bag'],[2,1,'AGG-G34','Gravel, 3/4 in','cu.m'],[3,1,'AGG-SND','Washed sand','cu.m'],[4,2,'RB-10','Deformed bar, 10 mm x 6 m','pc'],[5,2,'RB-12','Deformed bar, 12 mm x 6 m','pc'],[6,2,'TW-16','G.I. tie wire, #16','kg'],[7,3,'CHB-4','Concrete hollow block, 4 in','pc'],[8,4,'PLY-M34','Marine plywood, 3/4 in','sheet'],[9,4,'LUM-C23','Coco lumber, 2 x 3 x 10 ft','pc'],[10,4,'BRD-L18','Laminated board, 18 mm','sheet'],[11,5,'THHN-35','THHN wire, 3.5 mm sq (150 m)','roll'],[12,6,'PVC-4','PVC sanitary pipe, 4 in x 3 m','length'],[13,7,'TIL-60','Ceramic floor tile, 60 x 60 cm','box'],[14,7,'PNT-LTX','Latex paint, white','gal'],[15,8,'HNG-SC','Soft-close cabinet hinge','pc']].map(([id,cat,code,name,unit])=>({id,cat,code,name,unit})),
+ suppliers:[['Southern Negros Builders Depot','A. Ramos','0917-000-1101','Dumaguete City'],['Oriental Steel and Hardware','B. Cuenca','0917-000-1102','Sibulan, Negros Oriental'],['Dauin Aggregates Supply','C. Elmido','0917-000-1103','Dauin, Negros Oriental'],['Valencia Lumber and Boards','D. Pinili','0917-000-1104','Valencia, Negros Oriental'],['Bayside Electrical and Plumbing','E. Tan','0917-000-1105','Dumaguete City']].map(([name,contact,phone,addr],i)=>({id:i+1,name,contact,phone,addr})),
+ employees:[[1,'Engr. Carlo A. Dumaguing','Engineer'],[2,'Rogelio B. Sabanal','Foreman'],[3,'Nestor P. Alcala','Foreman'],[4,'Marites L. Ybanez','Warehouse'],[5,'Joan R. Catacutan','Purchasing'],[6,'Arch. Diane C. Aldecoa','Manager']].map(([id,name,role])=>({id,name,role})),
+ requests:[[1,1,2,'2026-10-26','2026-11-03','Delivered',1,'2026-10-27'],[2,2,3,'2026-11-02','2026-11-09','Partially Delivered',1,'2026-11-03'],[3,3,3,'2026-11-04','2026-11-12','Delivered',6,'2026-11-05'],[4,1,2,'2026-11-16','2026-11-24','Pending',null,null],[5,2,3,'2026-11-10','2026-11-17','Rejected',1,'2026-11-11']].map(([id,proj,by,req,need,status,appr,dec])=>({id,proj,by,req,need,status,appr,dec})),
+ items:[[1,1,1,180],[2,1,2,12],[3,1,3,10],[4,1,5,120],[5,1,6,25],[6,2,7,600],[7,2,1,40],[8,2,13,30],[9,2,12,8],[10,3,10,14],[11,3,15,36],[12,3,8,4],[13,4,7,1500],[14,4,1,90],[15,4,4,60],[16,5,1,40]].map(([id,req,mat,qty])=>({id,req,mat,qty})),
+ deliveries:[[1,1,1,'DR-50211','2026-10-29'],[2,1,3,'AQ-0938','2026-10-30'],[3,1,2,'OS-7714','2026-10-31'],[4,1,2,'OS-7741','2026-11-04'],[5,2,1,'DR-50388','2026-11-05'],[6,2,5,'BE-2210','2026-11-06'],[7,3,4,'VL-1182','2026-11-07'],[8,3,5,'BE-2231','2026-11-07']].map(([id,req,sup,dr,date])=>({id,req,sup,dr,date,by:4})),
+ dlines:[[1,1,180,268],[2,2,12,1450],[2,3,10,1250],[3,4,80,298],[3,5,25,92],[4,4,40,298],[5,6,600,16.5],[5,7,40,268],[6,9,8,465],[7,10,14,2180],[7,12,4,1620],[8,11,36,118]].map(([del,item,qty,cost])=>({del,item,qty,cost})),
+ issues:[[1,1,'2026-11-05',150,'2F slab pour, grid A-C'],[1,2,'2026-11-05',11,'2F slab pour, grid A-C'],[1,3,'2026-11-05',9,'2F slab pour, grid A-C'],[1,5,'2026-11-03',120,'2F slab reinforcement'],[1,6,'2026-11-03',22,'2F slab reinforcement'],[2,7,'2026-11-09',420,'Ground-floor partition walls'],[2,1,'2026-11-09',28,'CHB laying and plaster'],[3,10,'2026-11-10',10,'Ground-floor shop counters'],[3,15,'2026-11-12',20,'Shop counter doors']].map(([proj,mat,date,qty,purpose])=>({proj,mat,date,qty,purpose,by:4})),
+ log:[],sqlLog:[],actor:4,tourDone:false,hideGuide:{}
+};
+const KEY='cadtrack-demo-v3';
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.projects)S=clone(SEED);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const by=(a,id)=>a.find(x=>x.id===id);
+const P=id=>by(S.projects,id),M=id=>by(S.materials,id),E=id=>by(S.employees,id),SUP=id=>by(S.suppliers,id),R=id=>by(S.requests,id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-PH',{maximumFractionDigits:2});
+const peso=(n,d=2)=>'₱'+Number(n).toLocaleString('en-PH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dt=d=>d?new Date(d+'T00:00').toLocaleDateString('en-PH',{day:'numeric',month:'short',year:'numeric'}):'—';
+const pill=s=>`<span class="pill s-${s.split(' ')[0]}">${s}</span>`;
+const plainName=n=>n.replace(/^(Engr\.|Arch\.)\s*/,'');
+const initials=n=>plainName(n).split(' ').filter(w=>/^[A-Z][a-z]/.test(w)).map(w=>w[0]).slice(0,2).join('');
+const roleColor={Engineer:'#1f4a7a',Foreman:'#8a5300',Warehouse:'#1b6a3a',Purchasing:'#6b3fa0',Manager:'#a3191f'};
+const actor=()=>E(S.actor);
+const nextId=a=>Math.max(0,...a.map(x=>x.id))+1;
+const received=itemId=>S.dlines.filter(l=>l.item===itemId).reduce((a,l)=>a+l.qty,0);
+const itemsOf=reqId=>S.items.filter(i=>i.req===reqId);
+const isOpen=r=>['Approved','Partially Delivered'].includes(r.status);
+function stock(proj,mat){
+  const inQ=S.dlines.filter(l=>{const it=by(S.items,l.item);return it.mat===mat&&R(it.req).proj===proj}).reduce((a,l)=>a+l.qty,0);
+  const outQ=S.issues.filter(i=>i.proj===proj&&i.mat===mat).reduce((a,i)=>a+i.qty,0);
+  return {inQ,outQ,on:inQ-outQ};
+}
+function stockRows(proj){
+  const rows=[];
+  for(const p of S.projects){if(proj&&p.id!==proj)continue;for(const m of S.materials){const s=stock(p.id,m.id);if(s.inQ>0){const cost=S.dlines.filter(l=>{const it=by(S.items,l.item);return it.mat===m.id&&R(it.req).proj===p.id}).reduce((a,l)=>a+l.qty*l.cost,0);rows.push({p,m,...s,cost})}}}
+  return rows;
+}
+const lastPrice=mat=>{const ls=S.dlines.filter(l=>by(S.items,l.item).mat===mat);return ls.length?ls[ls.length-1].cost:''};
+/* same logic as trg_request_progress */
+function progress(reqId){const open=itemsOf(reqId).filter(i=>i.qty>received(i.id)).length;R(reqId).status=open===0?'Delivered':'Partially Delivered'}
+const note=t=>{S.log.unshift({t,at:new Date().toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'})});S.log=S.log.slice(0,30);save()};
+const ICON={
+ home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+ request:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><path d="M12 10v6M9 13h6"/>',
+ approve:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+ receive:'<path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+ use:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+ reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ records:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/>',
+ db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'
+};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const GLOSS={
+ 'DR':'Delivery Receipt: the paper the supplier hands over with the materials. Its number is entered so every delivery can be traced.',
+ 'on hand':'Materials a project has received but not yet used. On hand = received − used.',
+ 'outstanding':'The quantity still expected: requested − delivered so far.',
+ 'partial delivery':'When a supplier brings only part of what was requested. The rest stays outstanding until the next delivery.',
+ 'request':'A list of materials a project needs, filed by the site foreman. It must be approved before suppliers deliver.',
+ 'usage':'Releasing materials from the site store to the actual work. Recorded on the Use materials page.'
+};
+const T=(word,key)=>`<button type="button" class="term" data-term="${key||word}">${word}</button>`;
+
+/* ---------- shell ---------- */
+const PAGES={
+ home:{t:'Home',sub:'Your overview of materials across all projects',icon:'home',g:1},
+ request:{t:'Request materials',sub:'Step 1 · for site foremen',icon:'request',g:1,step:1},
+ approve:{t:'Approve requests',sub:'Step 2 · for engineers and managers',icon:'approve',g:1,step:2},
+ receive:{t:'Receive deliveries',sub:'Step 3 · for the warehouse custodian',icon:'receive',g:1,step:3},
+ use:{t:'Use materials',sub:'Step 4 · release stock to the work',icon:'use',g:1,step:4},
+ reports:{t:'Reports',sub:'Costs, deliveries and usage per project',icon:'reports',g:2},
+ records:{t:'Records',sub:'Projects, materials, suppliers and people',icon:'records',g:2},
+ db:{t:'Database',sub:'Schema, rules, tests and SQL, for advisers',icon:'db',g:2},
+ help:{t:'Help and guide',sub:'How CADTrack works, in plain words',icon:'help',g:2}
+};
+function drawNav(cur){
+  const pend=S.requests.filter(r=>r.status==='Pending').length,toRecv=S.requests.filter(isOpen).length;
+  const link=([k,p])=>{let x='';if(k==='approve'&&pend)x=`<span class="badge" title="${pend} waiting">${pend}</span>`;else if(k==='receive'&&toRecv)x=`<span class="badge" title="${toRecv} open">${toRecv}</span>`;else if(p.step)x=`<span class="step" title="Step ${p.step}">${p.step}</span>`;return `<a href="#${k}" ${k===cur?'aria-current="page"':''}>${ic(p.icon)}<span>${p.t}</span>${x}</a>`};
+  $('#nav1').innerHTML='<div class="navind" id="ind1"></div>'+Object.entries(PAGES).filter(([,p])=>p.g===1).map(link).join('');
+  $('#nav2').innerHTML='<div class="navind" id="ind2"></div>'+Object.entries(PAGES).filter(([,p])=>p.g===2).map(link).join('');
+}
+let lastInd={1:null,2:null};
+function moveInd(){
+  for(const n of [1,2]){const ind=$('#ind'+n),a=$(`#nav${n} a[aria-current=page]`);if(!a){lastInd[n]=null;continue}
+    ind.style.display='block';ind.style.height=a.offsetHeight+'px';const y=a.offsetTop;
+    if(HAS&&lastInd[n]!==null)gsap.fromTo(ind,{y:lastInd[n]},{y,duration:.4,ease:'power3.out'});
+    else if(HAS)gsap.fromTo(ind,{y,opacity:0,scaleX:.7},{y,opacity:1,scaleX:1,duration:.35,ease:'power2.out'});
+    else ind.style.transform=`translateY(${y}px)`;
+    lastInd[n]=y;}
+}
+function drawActor(){
+  $('#actor').innerHTML=S.employees.map(e=>`<option value="${e.id}" ${e.id===S.actor?'selected':''}>${esc(e.name)} · ${e.role}</option>`).join('');
+  const a=actor();$('#avatar').textContent=initials(a.name);$('#avatar').style.background=roleColor[a.role]||'#555';
+}
+function setActor(id){S.actor=id;save();drawActor();toast(`You are now acting as ${esc(actor().name)} (${actor().role}).`);if(HAS)gsap.fromTo('#actorBox',{scale:.92},{scale:1,duration:.5,ease:'back.out(3)'})}
+
+/* ---------- toasts, dialogs, definitions ---------- */
+function toast(html,kind=''){const t=document.createElement('div');t.className='toast '+kind;t.innerHTML=html;$('#toasts').appendChild(t);while($('#toasts').children.length>2)$('#toasts').firstElementChild.remove();
+  G.fromTo(t,{x:40,opacity:0},{x:0,opacity:1,duration:.35,ease:'power2.out'});
+  setTimeout(()=>G.to(t,{x:40,opacity:0,duration:.3,onComplete:()=>t.remove()}),3200);}
+function closeModal(){const m=$('#modal');G.to('#dlg',{scale:.95,opacity:0,duration:.15});G.to('#modal .back',{opacity:0,duration:.18,onComplete:()=>{m.style.display='none'}})}
+function modal(html,onOk,okLabel='Confirm',kind=''){
+  const m=$('#modal');$('#dlg').innerHTML=html+`<div class="actions" style="justify-content:flex-end"><button class="ghost" id="mCancel">Cancel</button>${onOk?`<button id="mOk" class="${kind}">${okLabel}</button>`:''}</div>`;
+  m.style.display='grid';$('#dlg').style.opacity=1;$('#modal .back').style.opacity=1;
+  G.fromTo('#modal .back',{opacity:0},{opacity:1,duration:.2});G.fromTo('#dlg',{scale:.93,opacity:0,y:10},{scale:1,opacity:1,y:0,duration:.32,ease:'back.out(1.6)'});
+  $('#mCancel').onclick=closeModal;$('#modal .back').onclick=closeModal;
+  if(onOk){$('#mOk').onclick=()=>{closeModal();onOk()};setTimeout(()=>$('#mOk').focus(),50)}
+  m.onkeydown=e=>{if(e.key==='Escape')closeModal()};
+}
+function addModalButton(id,label){$('#dlg .actions').insertAdjacentHTML('beforeend',`<button id="${id}">${label}</button>`);return $('#'+id)}
+document.addEventListener('click',e=>{const t=e.target.closest('.term'),pop=$('#pop');
+  if(!t){pop.style.display='none';return}
+  pop.innerHTML=`<b>${esc(t.dataset.term)}</b><br>${GLOSS[t.dataset.term]||''}`;pop.style.display='block';
+  const r=t.getBoundingClientRect();let y=r.bottom+8;if(y+120>innerHeight)y=r.top-pop.offsetHeight-8;pop.style.left=Math.max(8,Math.min(r.left,innerWidth-296))+'px';pop.style.top=y+'px';
+  G.fromTo(pop,{opacity:0,y:-4},{opacity:1,y:0,duration:.2});});
+const errBox=(plain,why,rule)=>`<div class="err" role="alert"><b>${plain}</b><details><summary>Why?</summary>${why}<br><span class="mono">Database rule: ${rule}</span></details></div>`;
+function showErr(id,plain,why,rule){const el=$(id);el.innerHTML=errBox(plain,why,rule);if(HAS)gsap.fromTo(el.firstChild,{x:-10},{x:0,duration:.5,ease:'elastic.out(1,.3)'})}
+const guide=(key,title,steps)=>S.hideGuide[key]?'':`<div class="guide anim" id="g-${key}"><div style="flex:1;min-width:240px"><b class="t">${title}</b><ol>${steps.map((s,i)=>`<li><span>${i+1}</span><div>${s}</div></li>`).join('')}</ol></div><button class="x" data-hide="${key}">Hide tips</button></div>`;
+const roleBanner=(roles,doing)=>{const a=actor();if(roles.includes(a.role))return '';const who=S.employees.find(e=>roles.includes(e.role));return `<div class="banner anim">${ic('alert')}<span>You are acting as <b>${esc(a.name)}</b> (${a.role}). ${doing} is done by ${roles.join(' or ')}.</span><button class="small alt" data-switch="${who.id}">Switch to ${esc(plainName(who.name).split(' ')[0])}</button></div>`};
+const emptyState=(msg,btn='')=>`<div class="empty">${ic('box')}<p>${msg}</p>${btn}</div>`;
+
+/* ---------- pages ---------- */
+const V={};
+V.home=()=>{
+  const pend=S.requests.filter(r=>r.status==='Pending'),open=S.requests.filter(isOpen);
+  const onhand=stockRows().filter(r=>r.on>0).length,value=stockRows().reduce((a,r)=>a+r.cost,0);
+  const late=S.requests.filter(r=>(isOpen(r)||r.status==='Pending')&&r.need<TODAY);
+  const month=S.deliveries.filter(d=>d.date>='2026-11-01').length;
+  const hot=pend.length?'approve':open.length?'receive':'request';
+  const a=actor(),hr=new Date().getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
+  const step=(k,n,big,lbl,hint,btn)=>`<div class="fstep anim ${k===hot?'hot':''}"><span class="ico">${ic(PAGES[k].icon)}</span><span class="n">STEP ${n}</span><b class="big" data-count="${big}">${big}</b><span class="lbl">${lbl}</span><span class="hint">${hint}</span><button class="small ${k===hot?'alt':'ghost'}" data-go="${k}">${btn} ${ic('arrow')}</button></div>`;
+  const out=S.items.filter(i=>isOpen(R(i.req))&&i.qty>received(i.id));
+  return `<h2 class="anim">${greet}, ${esc(plainName(a.name).split(' ')[0])}.</h2>
+  <p class="lead anim">Materials move through four steps. The highlighted step is where work is waiting.</p>
+  ${guide('home','New here? Start with these three things',['Choose who you are in the <b>top-right box</b>. Each person does different steps.','Follow the four steps below from left to right.','Tap any <b>dotted word</b> for a quick definition, or press ▶ at the top for a guided tour.'])}
+  <div class="flow" id="flow">
+   ${step('request',1,S.requests.length,'requests filed','A foreman lists what a project needs.','New request')}
+   ${step('approve',2,pend.length,'waiting for approval','An engineer or manager says yes or no.','Review')}
+   ${step('receive',3,open.length,'open for delivery','The warehouse logs each '+T('DR')+'.','Receive')}
+   ${step('use',4,onhand,'materials '+T('on hand'),'Release stock to the work on site.','Use materials')}
+  </div>
+  <div class="kpis">
+   <div class="kpi anim"><b data-count="${value}" data-peso="1">${peso(value,0)}</b><span>materials received to date</span></div>
+   <div class="kpi anim"><b data-count="${month}">${month}</b><span>deliveries this month</span></div>
+   <div class="kpi anim"><b data-count="${S.projects.filter(p=>p.status==='Ongoing').length}">${S.projects.filter(p=>p.status==='Ongoing').length}</b><span>ongoing projects</span></div>
+   <div class="kpi anim"><b data-count="${late.length}" style="color:${late.length?'var(--bad)':'inherit'}">${late.length}</b><span>requests past their date needed</span></div>
+  </div>
+  <div class="g2">
+   <div class="card anim"><h3>Still waiting to arrive</h3><p class="muted" style="margin-top:-6px">${T('Outstanding','outstanding')} quantities on approved requests</p>${out.length?`<table class="stack"><thead><tr><th>Request</th><th>Material</th><th class="n">Arrived</th><th>Progress</th></tr></thead><tbody>${out.map(i=>{const m=M(i.mat),r=received(i.id);return `<tr><td>R${i.req} · ${P(R(i.req).proj).code}</td><td>${esc(m.name)}</td><td class="n">${fmt(r)} of ${fmt(i.qty)} ${m.unit}</td><td><div class="bar"><i data-w="${r/i.qty*100}"></i></div></td></tr>`}).join('')}</tbody></table>`:emptyState('Everything approved has arrived.')}</div>
+   <div class="card anim"><h3>Recent activity</h3>${S.log.length?`<ul class="timeline">${S.log.slice(0,7).map(l=>`<li><i></i><div>${l.t}<div class="muted">${l.at}</div></div></li>`).join('')}</ul>`:emptyState('Nothing done yet in this session. Try filing a request.',`<button class="small" data-go="request">${ic('plus')} New request</button>`)}</div>
+  </div>
+  <div class="card anim" style="margin-top:16px"><h3>Stock ${T('on hand')} by project</h3><div class="scroll"><table class="stack"><thead><tr><th>Project</th><th>Material</th><th class="n">Received</th><th class="n">Used</th><th class="n">On hand</th><th>Left</th></tr></thead><tbody>${stockRows().map(r=>`<tr><td>${r.p.code}</td><td>${esc(r.m.name)}</td><td class="n">${fmt(r.inQ)}</td><td class="n">${fmt(r.outQ)}</td><td class="n"><b>${fmt(r.on)}</b> ${r.m.unit}</td><td><div class="bar ok"><i data-w="${r.on/r.inQ*100}"></i></div></td></tr>`).join('')}</tbody></table></div></div>`;
+};
+
+let cart=[],reqProj=null;
+V.request=()=>{
+  const projs=S.projects.filter(p=>p.status!=='Completed');if(!reqProj)reqProj=projs[0].id;
+  return `<h2 class="anim">File a material request</h2><p class="lead anim">Tell the office what a project needs and when. Nothing is ordered until an engineer approves it.</p>
+  ${guide('request','How to file a request',['Pick the project.','Add each material and how many you need.','Check the summary, then press <b>Submit request</b>.'])}
+  <div class="g2">
+   <div>
+    <div class="card anim"><h3>1 · Which project?</h3><div class="pick" id="projPick">${projs.map(p=>`<button type="button" class="pcard" data-proj="${p.id}" aria-pressed="${p.id===reqProj}"><b>${esc(p.name)}</b><span class="muted">${p.code} · ${esc(p.loc)}</span><br>${pill(p.status)}</button>`).join('')}</div></div>
+    <div class="card anim" style="margin-top:16px"><h3>2 · Add materials</h3>
+     <div class="f2"><div class="field"><label for="rqMat">Material</label><select id="rqMat">${S.categories.map((c,ci)=>`<optgroup label="${c}">${S.materials.filter(m=>m.cat===ci+1).map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</optgroup>`).join('')}</select><div class="help" id="rqMatHelp"></div></div>
+     <div class="field"><label for="rqQty">How many?</label><div class="unit"><input id="rqQty" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 20"><em id="rqUnit"></em></div><div class="help">Counted in the unit shown inside the box.</div></div></div>
+     <button type="button" class="ghost" id="rqAdd">${ic('plus')} Add to request</button><div id="rqAddMsg"></div>
+    </div>
+   </div>
+   <div class="card anim" style="align-self:start"><h3>3 · Review and submit</h3>
+    <div class="field"><label for="rqNeed">Date needed on site</label><input id="rqNeed" type="date" value="2026-11-27"><div class="help">Today (${dt(TODAY)}) or later.</div></div>
+    <p class="muted" style="margin:0 0 4px">Requested by <b>${esc(actor().name)}</b></p>
+    <ul class="cart" id="cart"></ul>
+    <div class="actions"><button class="alt" id="rqSubmit" style="flex:1">Submit request</button></div><div id="rqMsg"></div>
+   </div>
+  </div>`;
+};
+V.request.init=()=>{
+  const drawCart=()=>{$('#cart').innerHTML=cart.length?cart.map((c,i)=>`<li><span>${esc(M(c.mat).name)}</span><b class="mono">${fmt(c.qty)} ${M(c.mat).unit}</b><button class="small danger" data-rm="${i}" aria-label="Remove ${esc(M(c.mat).name)}">${ic('trash')}</button></li>`).join(''):`<li class="muted" style="justify-content:center">No materials added yet.</li>`;
+    $$('[data-rm]').forEach(b=>b.onclick=()=>{const li=b.closest('li');G.to(li,{x:30,opacity:0,duration:.2,onComplete:()=>{cart.splice(+b.dataset.rm,1);drawCart()}})});$('#rqSubmit').disabled=!cart.length;};
+  const unit=()=>{const m=M(+$('#rqMat').value);$('#rqUnit').textContent=m.unit;$('#rqMatHelp').textContent=`Code ${m.code} · counted per ${m.unit}`};
+  $('#rqMat').onchange=unit;unit();drawCart();
+  $$('#projPick .pcard').forEach(b=>b.onclick=()=>{reqProj=+b.dataset.proj;$$('#projPick .pcard').forEach(x=>x.setAttribute('aria-pressed',x===b));if(HAS)gsap.fromTo(b,{scale:.96},{scale:1,duration:.4,ease:'back.out(3)'})});
+  $('#rqQty').onkeydown=e=>{if(e.key==='Enter')$('#rqAdd').click()};
+  $('#rqAdd').onclick=()=>{const mat=+$('#rqMat').value,qty=parseFloat($('#rqQty').value);$('#rqAddMsg').innerHTML='';
+    if(!(qty>0))return showErr('#rqAddMsg','Enter a quantity greater than zero.','A line for zero or a negative amount means nothing to a supplier, so the database refuses it.','CHECK chk_req_qty (QtyRequested > 0)');
+    if(cart.some(c=>c.mat===mat))return showErr('#rqAddMsg',`${esc(M(mat).name)} is already in this request.`,'Each material appears once per request. Remove the line and add it again with the total you need.','UNIQUE uq_request_material (RequestID, MaterialID)');
+    const pend=S.items.find(i=>i.mat===mat&&R(i.req).proj===reqProj&&R(i.req).status==='Pending');
+    if(pend)return showErr('#rqAddMsg',`${esc(M(mat).name)} is already on pending request R${pend.req} for this project.`,'Two pending requests for the same material on one project are usually the same need filed twice. Wait for R'+pend.req+' to be approved or rejected, or ask the engineer to change it.','TRIGGER trg_request_duplicate_check');
+    const open=S.items.find(i=>i.mat===mat&&R(i.req).proj===reqProj&&isOpen(R(i.req))&&i.qty>received(i.id));
+    cart.push({mat,qty});$('#rqQty').value='';drawCart();if(open)$('#rqAddMsg').innerHTML=`<div class="banner" style="margin:10px 0 0">${ic('alert')}<span>Added. Note: approved request R${open.req} still has <b>${fmt(open.qty-received(open.id))} ${M(mat).unit}</b> of this material on the way. Check that this is extra, not the same need.</span></div>`;const li=$('#cart').lastElementChild;if(HAS)gsap.fromTo(li,{x:-20,opacity:0,backgroundColor:'rgba(232,115,12,.2)'},{x:0,opacity:1,backgroundColor:'rgba(232,115,12,0)',duration:.7});$('#rqQty').focus();};
+  $('#rqSubmit').onclick=()=>{const need=$('#rqNeed').value;$('#rqMsg').innerHTML='';
+    if(!need||need<TODAY)return showErr('#rqMsg','The date needed is before today.','A request cannot be needed before the day it is filed.','CHECK chk_req_dates (DateNeeded >= DateRequested)');
+    const p=P(reqProj);
+    modal(`<h3>Submit this request?</h3><p class="muted">For <b>${esc(p.name)}</b> (${p.code}), needed by <b>${dt(need)}</b>.</p><table><tbody>${cart.map(c=>`<tr><td>${esc(M(c.mat).name)}</td><td class="n">${fmt(c.qty)} ${M(c.mat).unit}</td></tr>`).join('')}</tbody></table><p class="muted">After you submit, it waits on <b>Approve requests</b> as ${pill('Pending')}.</p>`,()=>{
+      const id=nextId(S.requests);S.requests.push({id,proj:reqProj,by:S.actor,req:TODAY,need,status:'Pending',appr:null,dec:null});
+      let iid=Math.max(...S.items.map(i=>i.id));cart.forEach(c=>S.items.push({id:++iid,req:id,mat:c.mat,qty:c.qty}));
+      logSQL(`INSERT INTO MaterialRequest (ProjectID, RequestedBy, DateRequested, DateNeeded) VALUES (${reqProj}, ${S.actor}, ${q(TODAY)}, ${q(need)});  -- RequestID ${id}\nINSERT INTO RequestItem (RequestID, MaterialID, QtyRequested) VALUES\n${cart.map(c=>`(${id}, ${c.mat}, ${c.qty})`).join(',\n')};`);
+      const n=cart.length;note(`<b>${esc(actor().name)}</b> filed request <b>R${id}</b> for ${p.code} (${n} items).`);cart=[];
+      success(`Request R${id} sent`,`${n} item(s) for ${esc(p.name)} are now waiting for an engineer or manager to approve.`,[['approve','Go to approvals'],['request','File another']]);
+    },'Yes, submit','alt');};
+};
+
+V.approve=()=>{
+  const pend=S.requests.filter(r=>r.status==='Pending'),done=S.requests.filter(r=>r.status!=='Pending').sort((a,b)=>b.id-a.id);
+  return `<h2 class="anim">Approve requests</h2><p class="lead anim">Check that each request makes sense for the project, then approve or reject it. Suppliers can only deliver against approved requests.</p>
+  ${roleBanner(['Engineer','Manager'],'Approving')}
+  ${guide('approve','How to approve',['Read the items and the date needed.','Press <b>Approve</b> if it is right, or <b>Reject</b> if it is a mistake or a duplicate.','Approved requests move to <b>Receive deliveries</b>.'])}
+  <div id="apMsg"></div>
+  <div class="grid" style="margin-top:4px">${pend.length?pend.map(r=>{const p=P(r.proj),late=r.need<TODAY;return `<div class="card anim" data-req="${r.id}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>R${r.id} · ${esc(p.name)}</h3>${pill(r.status)}</div><p class="muted" style="margin-top:-4px">${p.code} · filed by ${esc(E(r.by).name)} on ${dt(r.req)}<br>Needed by <b style="color:${late?'var(--bad)':'inherit'}">${dt(r.need)}</b>${late?' (past due)':''}</p><table><tbody>${itemsOf(r.id).map(i=>`<tr><td>${esc(M(i.mat).name)}</td><td class="n">${fmt(i.qty)} ${M(i.mat).unit}</td></tr>`).join('')}</tbody></table><div class="actions"><button data-ap="${r.id}" style="flex:1">${ic('approve')} Approve</button><button class="danger" data-rj="${r.id}">Reject</button></div></div>`}).join(''):`<div class="card anim">${emptyState('No requests are waiting. Nice work.',`<button class="small ghost" data-go="request">File a new request</button>`)}</div>`}</div>
+  <div class="card anim" style="margin-top:16px"><h3>Decided requests</h3><div class="scroll"><table class="stack"><thead><tr><th>Request</th><th>Project</th><th>Status</th><th>Decided by</th><th>Date</th></tr></thead><tbody>${done.map(r=>`<tr><td>R${r.id}</td><td>${P(r.proj).code}</td><td>${pill(r.status)}</td><td>${r.appr?esc(E(r.appr).name):'—'}</td><td>${dt(r.dec)}</td></tr>`).join('')}</tbody></table></div></div>`;
+};
+V.approve.init=()=>{
+  const decide=(id,ok)=>{const e=actor(),r=R(id);$('#apMsg').innerHTML='';
+    if(!['Engineer','Manager'].includes(e.role))return showErr('#apMsg',`${esc(e.name)} cannot ${ok?'approve':'reject'} requests.`,`Only an Engineer or Manager may decide. ${esc(e.name)} is a ${e.role}, so the whole step was undone and nothing changed. Use the orange switch button above to act as an engineer.`,'sp_approve_request → SIGNAL 45000, ROLLBACK');
+    if(r.status!=='Pending')return showErr('#apMsg','This request was already decided.','Only a Pending request can be approved or rejected.','sp_approve_request → SIGNAL 45000');
+    modal(`<h3>${ok?'Approve':'Reject'} R${id}?</h3><p class="muted">${ok?'Suppliers can then deliver these materials to':'This request will be closed for'} <b>${esc(P(r.proj).name)}</b>.</p><p class="muted">Decided by ${esc(e.name)} on ${dt(TODAY)}.</p>`,()=>{
+      const card=$(`[data-req="${id}"]`);
+      const apply=()=>{r.status=ok?'Approved':'Rejected';r.appr=e.id;r.dec=TODAY;logSQL(ok?`CALL sp_approve_request(${id}, ${e.id}, ${q(TODAY)});`:`UPDATE MaterialRequest SET Status = 'Rejected', ApprovedBy = ${e.id}, DateDecided = ${q(TODAY)}\n WHERE RequestID = ${id} AND Status = 'Pending';`);note(`<b>${esc(e.name)}</b> ${ok?'approved':'rejected'} request <b>R${id}</b>.`);toast(`R${id} ${ok?'approved. It is now ready to receive.':'rejected.'}`,ok?'ok':'');go('approve')};
+      if(card&&HAS)gsap.to(card,{scale:.9,opacity:0,y:ok?-12:12,duration:.35,ease:'power2.in',onComplete:apply});else apply();
+    },ok?'Approve':'Reject',ok?'':'danger');};
+  $$('[data-ap]').forEach(b=>b.onclick=()=>decide(+b.dataset.ap,true));
+  $$('[data-rj]').forEach(b=>b.onclick=()=>decide(+b.dataset.rj,false));
+};
+
+let recvReq=null;
+V.receive=()=>{
+  const open=S.requests.filter(isOpen);
+  if(!open.some(r=>r.id===recvReq))recvReq=open[0]?.id||null;
+  const r=recvReq?R(recvReq):null;
+  return `<h2 class="anim">Receive a delivery</h2><p class="lead anim">When a truck arrives, count what came in and record it with the supplier's ${T('DR')}. It is fine if only part arrives: that is a ${T('partial delivery')}.</p>
+  ${roleBanner(['Warehouse','Purchasing'],'Receiving deliveries')}
+  ${guide('receive','How to receive',['Choose the request this delivery is for.','Enter the supplier, DR number and date.','Type how many arrived for each material, then press <b>Save delivery</b>.'])}
+  <div class="card anim"><h3>1 · Which request is this delivery for?</h3>${open.length?`<div class="pick" id="recvPick">${open.map(q=>{const its=itemsOf(q.id),tot=its.reduce((a,i)=>a+i.qty,0),got=its.reduce((a,i)=>a+Math.min(i.qty,received(i.id)),0);return `<button type="button" class="pcard" data-rq="${q.id}" aria-pressed="${q.id===recvReq}"><b>R${q.id} · ${esc(P(q.proj).name)}</b><span class="muted">${its.length} items · needed ${dt(q.need)}</span><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><div class="bar" style="flex:1"><i data-w="${got/tot*100}"></i></div>${pill(q.status)}</div></button>`}).join('')}</div>`:emptyState('No approved requests are waiting for delivery.',`<button class="small ghost" data-go="approve">Go to approvals</button>`)}</div>
+  ${r?`<div class="card anim" style="margin-top:16px"><h3>2 · Delivery details</h3><div class="f2">
+   <div class="field"><label for="dvS">Supplier</label><select id="dvS">${S.suppliers.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div>
+   <div class="field"><label for="dvDR">DR number</label><input id="dvDR" placeholder="As printed, e.g. DR-50602" autocomplete="off"></div>
+   <div class="field"><label for="dvD">Delivery date</label><input id="dvD" type="date" value="${TODAY}"><div class="help">Approved ${dt(r.dec)}; cannot be earlier.</div></div></div></div>
+  <div class="card anim" style="margin-top:16px"><h3>3 · What arrived?</h3><p class="muted" style="margin-top:-6px">Leave a line empty if that material did not come. Prices are filled in from the last delivery; change them if the DR shows another price.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>Material</th><th class="n">Still expected</th><th>Arrived now</th><th>Unit price (₱)</th><th></th></tr></thead><tbody>${itemsOf(r.id).map(i=>{const left=i.qty-received(i.id),m=M(i.mat);return `<tr><td><b>${esc(m.name)}</b><div class="muted">${fmt(received(i.id))} of ${fmt(i.qty)} ${m.unit} received</div></td><td class="n"><b>${fmt(left)}</b> ${m.unit}</td><td style="min-width:110px"><input type="number" inputmode="decimal" step="0.01" min="0" data-q="${i.id}" ${left<=0?'disabled placeholder="Done"':''} aria-label="Arrived now, ${esc(m.name)}"></td><td style="min-width:110px"><input type="number" inputmode="decimal" step="0.01" min="0" data-c="${i.id}" value="${lastPrice(i.mat)}" ${left<=0?'disabled':''} aria-label="Unit price, ${esc(m.name)}"></td><td>${left>0?`<button type="button" class="small ghost" data-all="${i.id}" data-left="${left}">All ${fmt(left)}</button>`:pill('Delivered')}</td></tr>`}).join('')}</tbody></table></div>
+   <div class="actions"><button class="alt" id="dvSave">Save delivery</button></div><div id="dvMsg"></div></div>`:''}`;
+};
+V.receive.init=()=>{
+  $$('#recvPick .pcard').forEach(b=>b.onclick=()=>{recvReq=+b.dataset.rq;go('receive',true)});
+  if(!$('#dvSave'))return;
+  $$('[data-all]').forEach(b=>b.onclick=()=>{const inp=$(`[data-q="${b.dataset.all}"]`);inp.value=b.dataset.left;if(HAS)gsap.fromTo(inp,{backgroundColor:'rgba(232,115,12,.3)'},{backgroundColor:'rgba(232,115,12,0)',duration:.9})});
+  $('#dvSave').onclick=()=>{const r=R(recvReq),sup=+$('#dvS').value,dr=$('#dvDR').value.trim(),d=$('#dvD').value;$('#dvMsg').innerHTML='';
+    if(!dr)return showErr('#dvMsg',"Enter the DR number from the supplier's receipt.",'The DR number is how the office matches this record to the paper receipt.','Delivery.DRNumber NOT NULL');
+    if(!d||d<r.dec)return showErr('#dvMsg',`The delivery date is before the approval date (${dt(r.dec)}).`,'Materials cannot be delivered for a request before it was approved.','trg_delivery_check → SIGNAL 45000');
+    if(S.deliveries.some(x=>x.sup===sup&&x.dr.toLowerCase()===dr.toLowerCase()))return showErr('#dvMsg',`DR ${esc(dr)} from ${esc(SUP(sup).name)} is already recorded.`,'The same receipt cannot be entered twice; it would count the materials double.','UNIQUE uq_supplier_dr (SupplierID, DRNumber)');
+    const got=$$('[data-q]').filter(inp=>inp.value!=='').map(inp=>({item:+inp.dataset.q,qty:parseFloat(inp.value),cost:parseFloat($(`[data-c="${inp.dataset.q}"]`).value)}));
+    if(!got.length)return showErr('#dvMsg','Type how many arrived for at least one material.','A delivery needs at least one line.','DeliveryItem rows');
+    for(const g of got){const it=by(S.items,g.item),left=it.qty-received(it.id),m=M(it.mat);
+      if(!(g.qty>0))return showErr('#dvMsg',`The amount for ${esc(m.name)} must be more than zero.`,'Leave the box empty if nothing arrived.','CHECK chk_recv_qty (QtyReceived > 0)');
+      if(g.qty>left)return showErr('#dvMsg',`Too many ${esc(m.name)}: ${fmt(g.qty)} entered, but only ${fmt(left)} ${m.unit} are still expected.`,'Receiving more than was approved would hide over-deliveries and counting mistakes. Recount with the driver; extra materials need a new request.','trg_delivery_item_check → SIGNAL 45000');
+      if(!(g.cost>=0))return showErr('#dvMsg',`Enter the unit price for ${esc(m.name)}.`,'The price on the DR is needed to compute project material cost.','CHECK chk_unit_cost (UnitCostPHP >= 0)');}
+    const total=got.reduce((a,g)=>a+g.qty*g.cost,0);
+    modal(`<h3>Save delivery ${esc(dr)}?</h3><p class="muted">From <b>${esc(SUP(sup).name)}</b> on ${dt(d)} for R${r.id}.</p><table><tbody>${got.map(g=>{const m=M(by(S.items,g.item).mat);return `<tr><td>${esc(m.name)}</td><td class="n">${fmt(g.qty)} ${m.unit}</td><td class="n">${peso(g.qty*g.cost)}</td></tr>`}).join('')}<tr><td><b>Total</b></td><td></td><td class="n"><b>${peso(total)}</b></td></tr></tbody></table>`,()=>{
+      const id=nextId(S.deliveries);S.deliveries.push({id,req:r.id,sup,dr,date:d,by:S.actor});got.forEach(g=>S.dlines.push({del:id,item:g.item,qty:g.qty,cost:g.cost}));
+      const before=r.status;progress(r.id);logSQL(`INSERT INTO Delivery (RequestID, SupplierID, DRNumber, DeliveryDate, ReceivedBy) VALUES (${r.id}, ${sup}, ${q(dr)}, ${q(d)}, ${S.actor});  -- DeliveryID ${id}\nINSERT INTO DeliveryItem (DeliveryID, RequestItemID, QtyReceived, UnitCostPHP) VALUES\n${got.map(g=>`(${id}, ${g.item}, ${g.qty}, ${g.cost})`).join(',\n')};\n-- trg_request_progress sets RequestID ${r.id} to '${r.status}'`);note(`<b>${esc(actor().name)}</b> received ${esc(dr)} for R${r.id} (${peso(total,0)}). ${before} → ${r.status}.`);
+      success('Delivery saved',`Request R${r.id} is now ${pill(r.status)}. ${r.status==='Delivered'?'Everything has arrived.':'The rest is still expected.'} The database set this status automatically.`,[['use','Use materials'],['receive','Receive another']]);
+    },'Save delivery','alt');};
+};
+
+let useProj=1;
+V.use=()=>{
+  const rows=stockRows(useProj),h=S.issues.filter(i=>i.proj===useProj).slice().reverse();
+  return `<h2 class="anim">Use materials</h2><p class="lead anim">When workers take materials from the site store for the job, record it here. A project can only use what it has received.</p>
+  ${guide('use','How to record usage',['Pick the project.','Find the material and press <b>Use</b>.','Enter the amount and what it is for.'])}
+  <div class="tabs anim" role="tablist">${S.projects.map(p=>`<button role="tab" aria-selected="${p.id===useProj}" data-up="${p.id}">${p.code}</button>`).join('')}</div>
+  <p class="muted anim" style="margin-top:-6px">${esc(P(useProj).name)} · ${esc(P(useProj).loc)}</p>
+  <div class="grid">${rows.length?rows.map(r=>`<div class="card anim"><div style="display:flex;justify-content:space-between;gap:8px"><h3 style="margin:0">${esc(r.m.name)}</h3><span class="muted mono">${r.m.code}</span></div><p style="margin:8px 0 4px"><b style="font:700 30px 'Barlow Condensed',sans-serif">${fmt(r.on)}</b> ${r.m.unit} ${T('on hand')}</p><div class="bar ok"><i data-w="${r.on/r.inQ*100}"></i></div><p class="muted">Received ${fmt(r.inQ)} · used ${fmt(r.outQ)}</p><button class="small" data-use="${r.m.id}" ${r.on<=0?'disabled':''}>${ic('use')} Use</button></div>`).join(''):`<div class="card">${emptyState('This project has not received any materials yet.',`<button class="small ghost" data-go="request">Request materials</button>`)}</div>`}</div>
+  <div class="card anim" style="margin-top:16px"><h3>Usage history</h3>${h.length?`<table class="stack"><thead><tr><th>Date</th><th>Material</th><th class="n">Used</th><th>Purpose</th></tr></thead><tbody>${h.map(i=>`<tr><td>${dt(i.date)}</td><td>${esc(M(i.mat).name)}</td><td class="n">${fmt(i.qty)} ${M(i.mat).unit}</td><td>${esc(i.purpose)}</td></tr>`).join('')}</tbody></table>`:emptyState('No usage recorded for this project yet.')}</div>`;
+};
+V.use.init=()=>{
+  $$('[data-up]').forEach(b=>b.onclick=()=>{useProj=+b.dataset.up;go('use',true)});
+  $$('[data-use]').forEach(b=>b.onclick=()=>{const m=M(+b.dataset.use),s=stock(useProj,m.id);
+    modal(`<h3>Use ${esc(m.name)}</h3><p class="muted">${esc(P(useProj).name)} has <b>${fmt(s.on)} ${m.unit}</b> ${T('on hand')}.</p><div class="field"><label for="uQ">How many?</label><div class="unit"><input id="uQ" type="number" inputmode="decimal" step="0.01" min="0"><em>${m.unit}</em></div></div><div class="field"><label for="uP">What is it for?</label><input id="uP" placeholder="e.g. Perimeter fence, grid A-C"></div><div id="uMsg"></div>`,null);
+    setTimeout(()=>$('#uQ').focus(),60);
+    addModalButton('uOk','Record usage').onclick=()=>{const q=parseFloat($('#uQ').value),pu=$('#uP').value.trim();$('#uMsg').innerHTML='';
+      if(!(q>0))return showErr('#uMsg','Enter an amount greater than zero.','Usage of zero or less is not a real movement.','CHECK chk_issue_qty (QtyIssued > 0)');
+      const now=stock(useProj,m.id);if(q>now.on)return showErr('#uMsg',`Not enough stock: ${fmt(q)} entered, ${fmt(now.on)} ${m.unit} on hand.`,'A project cannot use materials it never received. Request more, or check whether a delivery still needs to be logged.','trg_issue_stock_check → SIGNAL 45000');
+      S.issues.push({proj:useProj,mat:m.id,date:TODAY,qty:q,purpose:pu||'—',by:S.actor});logSQL(`INSERT INTO MaterialIssue (ProjectID, MaterialID, IssueDate, QtyIssued, IssuedBy, Purpose) VALUES (${useProj}, ${m.id}, '${TODAY}', ${q}, ${S.actor}, '${(pu||'—').replace(/'/g,"''")}');`);note(`<b>${esc(actor().name)}</b> released ${fmt(q)} ${m.unit} ${esc(m.name)} to ${P(useProj).code}.`);
+      closeModal();toast(`Recorded. ${fmt(now.on-q)} ${m.unit} left on hand.`,'ok');setTimeout(()=>go('use',true),200);};
+  });
+};
+
+let repProj=1;
+V.reports=()=>{
+  const p=P(repProj),reqs=S.requests.filter(r=>r.proj===repProj),dels=S.deliveries.filter(d=>R(d.req).proj===repProj).sort((a,b)=>b.date.localeCompare(a.date));
+  const rows=stockRows(repProj),total=rows.reduce((a,r)=>a+r.cost,0),max=Math.max(1,...rows.map(r=>r.cost));
+  return `<h2 class="anim">Project material report</h2><p class="lead anim">Everything a project has requested, received and used, with cost. Every number traces back to a request, a DR and a person.</p>
+  <div class="tabs anim" role="tablist">${S.projects.map(x=>`<button role="tab" aria-selected="${x.id===repProj}" data-rp="${x.id}">${x.code}</button>`).join('')}</div>
+  <div class="kpis"><div class="kpi anim"><b data-count="${total}" data-peso="1">${peso(total,0)}</b><span>material cost received</span></div><div class="kpi anim"><b data-count="${reqs.length}">${reqs.length}</b><span>requests</span></div><div class="kpi anim"><b data-count="${dels.length}">${dels.length}</b><span>deliveries</span></div><div class="kpi anim"><b>${esc(p.type)}</b><span>${esc(p.name)} · ${esc(p.client)}</span></div></div>
+  <div class="g2"><div class="card anim"><h3>Cost by material</h3>${rows.length?rows.slice().sort((a,b)=>b.cost-a.cost).map(r=>`<div class="hbar"><span>${esc(r.m.name)}</span><div class="bar"><i data-w="${r.cost/max*100}"></i></div><b class="mono">${peso(r.cost,0)}</b></div>`).join(''):emptyState('No deliveries yet for this project.')}</div>
+  <div class="card anim"><h3>Requests</h3>${reqs.length?`<table class="stack"><thead><tr><th>Request</th><th>Needed</th><th>Status</th></tr></thead><tbody>${reqs.map(r=>`<tr><td>R${r.id} · ${itemsOf(r.id).length} items</td><td>${dt(r.need)}</td><td>${pill(r.status)}</td></tr>`).join('')}</tbody></table>`:emptyState('No requests yet.')}</div></div>
+  <div class="card anim" style="margin-top:16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><h3 style="margin:0">Delivery timeline</h3><button class="small ghost" id="csvBtn">${ic('copy')} Copy as CSV</button></div>${dels.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>DR</th><th>Supplier</th><th>Received by</th><th class="n">Value</th></tr></thead><tbody>${dels.map(d=>`<tr><td>${dt(d.date)}</td><td class="mono">${esc(d.dr)} · R${d.req}</td><td>${esc(SUP(d.sup).name)}</td><td>${esc(E(d.by).name)}</td><td class="n">${peso(S.dlines.filter(l=>l.del===d.id).reduce((a,l)=>a+l.qty*l.cost,0))}</td></tr>`).join('')}</tbody></table></div>`:emptyState('No deliveries yet.')}</div>
+  <div class="card anim" style="margin-top:16px"><h3>Usage and stock</h3>${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Material</th><th class="n">Received</th><th class="n">Used</th><th class="n">On hand</th><th class="n">Cost</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.m.name)}</td><td class="n">${fmt(r.inQ)}</td><td class="n">${fmt(r.outQ)}</td><td class="n">${fmt(r.on)} ${r.m.unit}</td><td class="n">${peso(r.cost)}</td></tr>`).join('')}</tbody></table></div>`:emptyState('Nothing received yet.')}</div>`;
+};
+V.reports.init=()=>{
+  $$('[data-rp]').forEach(b=>b.onclick=()=>{repProj=+b.dataset.rp;go('reports',true)});
+  $('#csvBtn').onclick=async()=>{const rows=[['Date','DR','Request','Supplier','Value PHP']].concat(S.deliveries.filter(d=>R(d.req).proj===repProj).map(d=>[d.date,d.dr,'R'+d.req,SUP(d.sup).name,S.dlines.filter(l=>l.del===d.id).reduce((a,l)=>a+l.qty*l.cost,0).toFixed(2)]));
+    const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+    try{await navigator.clipboard.writeText(csv);toast('Copied. Paste it into Excel or Google Sheets.','ok')}catch(e){modal(`<h3>Copy this CSV</h3><textarea rows="8" class="mono">${esc(csv)}</textarea>`,null)}};
+};
+
+let recTab='projects',recQ='';
+V.records=()=>{
+  const q=recQ.toLowerCase(),hit=s=>!q||s.toLowerCase().includes(q);
+  const tabs={projects:'Projects',materials:'Materials',suppliers:'Suppliers',people:'People'};
+  let body='';
+  if(recTab==='projects')body=`<table class="stack"><thead><tr><th>Code</th><th>Project</th><th>Client</th><th>Location</th><th>Status</th></tr></thead><tbody>${S.projects.filter(p=>hit(p.code+p.name+p.client+p.loc)).map(p=>`<tr><td class="mono">${p.code}</td><td>${esc(p.name)}<div class="muted">${p.type}</div></td><td>${esc(p.client)}</td><td>${esc(p.loc)}</td><td>${pill(p.status)}</td></tr>`).join('')}</tbody></table>`;
+  if(recTab==='materials')body=`<table class="stack"><thead><tr><th>Code</th><th>Material</th><th>Category</th><th>Unit</th><th class="n">Last price</th></tr></thead><tbody>${S.materials.filter(m=>hit(m.code+m.name+S.categories[m.cat-1])).map(m=>`<tr><td class="mono">${m.code}</td><td>${esc(m.name)}</td><td>${S.categories[m.cat-1]}</td><td>${m.unit}</td><td class="n">${lastPrice(m.id)===''?'—':peso(lastPrice(m.id))}</td></tr>`).join('')}</tbody></table>`;
+  if(recTab==='suppliers')body=`<table class="stack"><thead><tr><th>Supplier</th><th>Contact</th><th>Phone</th><th>Address</th><th class="n">Deliveries</th></tr></thead><tbody>${S.suppliers.filter(s=>hit(s.name+s.contact+s.addr)).map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.contact)}</td><td class="mono">${esc(s.phone)}</td><td>${esc(s.addr)}</td><td class="n">${S.deliveries.filter(d=>d.sup===s.id).length}</td></tr>`).join('')}</tbody></table>`;
+  if(recTab==='people'){const can={Engineer:'Approves requests',Manager:'Approves requests',Foreman:'Files requests',Warehouse:'Receives deliveries, records usage',Purchasing:'Receives deliveries'};body=`<table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Usually does</th><th></th></tr></thead><tbody>${S.employees.filter(e=>hit(e.name+e.role)).map(e=>`<tr><td>${esc(e.name)}</td><td>${e.role}</td><td>${can[e.role]}</td><td>${e.id===S.actor?'<span class="pill s-Delivered">You</span>':`<button class="small ghost" data-switch="${e.id}">Act as</button>`}</td></tr>`).join('')}</tbody></table>`}
+  const addBtn=recTab==='materials'?`<button class="small" id="addMat">${ic('plus')} New material</button>`:recTab==='suppliers'?`<button class="small" id="addSup">${ic('plus')} New supplier</button>`:'';
+  return `<h2 class="anim">Records</h2><p class="lead anim">The master lists the rest of the app picks from, so nobody has to type names by hand later.</p>
+  <div class="tabs anim" role="tablist">${Object.entries(tabs).map(([k,t])=>`<button role="tab" aria-selected="${k===recTab}" data-rt="${k}">${t}</button>`).join('')}</div>
+  <div class="card anim"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><div class="unit" style="flex:1;min-width:200px"><input id="recQ" placeholder="Search ${tabs[recTab].toLowerCase()}…" value="${esc(recQ)}" aria-label="Search"><em>${ic('search')}</em></div>${addBtn}</div><div class="scroll">${body}</div></div>`;
+};
+V.records.init=()=>{
+  $$('[data-rt]').forEach(b=>b.onclick=()=>{recTab=b.dataset.rt;recQ='';go('records',true)});
+  const qi=$('#recQ');qi.oninput=()=>{recQ=qi.value;const pos=qi.selectionStart;go('records',true);const n=$('#recQ');n.focus();n.setSelectionRange(pos,pos)};
+  const addMat=$('#addMat'),addSup=$('#addSup');
+  if(addMat)addMat.onclick=()=>{modal(`<h3>New material</h3><div class="field"><label for="nmC">Code</label><input id="nmC" placeholder="e.g. RB-16"></div><div class="field"><label for="nmN">Name</label><input id="nmN" placeholder="e.g. Deformed bar, 16 mm x 6 m"></div><div class="f2"><div class="field"><label for="nmK">Category</label><select id="nmK">${S.categories.map((c,i)=>`<option value="${i+1}">${c}</option>`).join('')}</select></div><div class="field"><label for="nmU">Unit</label><select id="nmU">${['bag','pc','cu.m','kg','sheet','length','roll','box','gal'].map(u=>`<option>${u}</option>`).join('')}</select></div></div><div id="nmMsg"></div>`,null);
+    addModalButton('nmOk','Add material').onclick=()=>{const code=$('#nmC').value.trim().toUpperCase(),name=$('#nmN').value.trim();$('#nmMsg').innerHTML='';
+      if(!code||!name)return showErr('#nmMsg','Enter both a code and a name.','Every material needs a short code and a readable name.','MaterialCode, MaterialName NOT NULL');
+      if(S.materials.some(m=>m.code===code))return showErr('#nmMsg',`Code ${esc(code)} is already used.`,'Two materials with the same code would be impossible to tell apart on a request.','UNIQUE uq_material_code');
+      S.materials.push({id:nextId(S.materials),cat:+$('#nmK').value,code,name,unit:$('#nmU').value});logSQL(`INSERT INTO Material (CategoryID, MaterialCode, MaterialName, Unit) VALUES (${$('#nmK').value}, ${q(code)}, ${q(name)}, ${q($('#nmU').value)});`);note(`Material <b>${esc(code)}</b> added to the catalog.`);closeModal();toast(`${esc(name)} added. It now appears in request forms.`,'ok');setTimeout(()=>go('records',true),200)};};
+  if(addSup)addSup.onclick=()=>{modal(`<h3>New supplier</h3><div class="field"><label for="nsN">Supplier name</label><input id="nsN"></div><div class="f2"><div class="field"><label for="nsC">Contact person</label><input id="nsC"></div><div class="field"><label for="nsP">Phone</label><input id="nsP" inputmode="tel"></div></div><div class="field"><label for="nsA">Address</label><input id="nsA"></div><div id="nsMsg"></div>`,null);
+    addModalButton('nsOk','Add supplier').onclick=()=>{const name=$('#nsN').value.trim();$('#nsMsg').innerHTML='';
+      if(!name)return showErr('#nsMsg','Enter the supplier name.','A delivery must name who brought it.','SupplierName NOT NULL');
+      if(S.suppliers.some(s=>s.name.toLowerCase()===name.toLowerCase()))return showErr('#nsMsg','This supplier is already on the list.',"Duplicate suppliers would split one supplier's deliveries across two records.",'UNIQUE uq_supplier_name');
+      S.suppliers.push({id:nextId(S.suppliers),name,contact:$('#nsC').value.trim(),phone:$('#nsP').value.trim(),addr:$('#nsA').value.trim()});{const x=S.suppliers[S.suppliers.length-1];logSQL(`INSERT INTO Supplier (SupplierName, ContactPerson, Phone, Address) VALUES (${q(x.name)}, ${q(x.contact||null)}, ${q(x.phone||null)}, ${q(x.addr||null)});`)}note(`Supplier <b>${esc(name)}</b> added.`);closeModal();toast(`${esc(name)} added.`,'ok');setTimeout(()=>go('records',true),200)};};
+};
+
+V.help=()=>`<h2 class="anim">How CADTrack works</h2><p class="lead anim">CADTrack replaces paper request slips and scattered delivery receipts with one shared record. Each material moves through four steps, and the database checks every step, so mistakes are caught when they are typed, not weeks later.</p>
+ <div class="flow">${[['request','Request','The foreman lists the materials a project needs and the date needed.'],['approve','Approve','An engineer or manager approves it, so only real needs are ordered.'],['receive','Receive','The warehouse logs each supplier DR. Partial deliveries are fine.'],['use','Use','Materials released to the work come off the project\'s stock.']].map(([k,t,d],i)=>`<div class="fstep anim"><span class="ico">${ic(PAGES[k].icon)}</span><span class="n">STEP ${i+1}</span><b class="lbl" style="font-size:20px">${t}</b><span class="hint">${d}</span><button class="small ghost" data-go="${k}">Open ${ic('arrow')}</button></div>`).join('')}</div>
+ <div class="g2"><div class="card anim"><h3>Words you will see</h3>${Object.entries(GLOSS).map(([k,v])=>`<p style="margin:0 0 10px"><b>${k[0].toUpperCase()+k.slice(1)}</b><br><span class="muted">${v}</span></p>`).join('')}</div>
+ <div class="card anim"><h3>Common questions</h3>
+  <details><summary><b>Why can't I approve a request?</b></summary><p class="muted">Only an Engineer or Manager can. Change who you are in the top-right box.</p></details>
+  <details><summary><b>Why was my delivery refused?</b></summary><p class="muted">Usually because more arrived than is still expected, the date is before the approval, or the DR was already entered. The red message says which; press “Why?” for the details.</p></details>
+  <details><summary><b>Can a supplier deliver in parts?</b></summary><p class="muted">Yes. Save each DR as it comes. The request shows Partially Delivered until everything arrives, then Delivered on its own.</p></details>
+  <details><summary><b>Where do I see costs?</b></summary><p class="muted">Open Reports and pick a project.</p></details>
+  <details><summary><b>Are my changes kept?</b></summary><p class="muted">This demo keeps changes in your browser only. Use “Reset demo data” in the menu to start over.</p></details>
+  <div class="actions"><button class="alt" id="tourAgain">Take the guided tour</button></div></div></div>
+ <div class="card anim" style="margin-top:16px"><h3>Screen action → database rule</h3><p class="muted">For teachers and reviewers: every check in the app mirrors a rule in cadtrack.sql. The <b>Database</b> page in the menu shows the full script, each table, the tests, and the SQL your clicks produce.</p><div class="scroll"><table class="stack"><thead><tr><th>When you…</th><th>The app checks</th><th>Database rule</th></tr></thead><tbody>
+  <tr><td>Add an item with zero quantity</td><td>Quantity must be above zero</td><td class="mono">CHECK chk_req_qty</td></tr>
+  <tr><td>Approve while acting as a foreman</td><td>Only an Engineer or Manager decides; the step is rolled back</td><td class="mono">sp_approve_request</td></tr>
+  <tr><td>Receive for an unapproved request, or before approval</td><td>Request must be approved; date not earlier</td><td class="mono">trg_delivery_check</td></tr>
+  <tr><td>Receive more than expected</td><td>No over-delivery</td><td class="mono">trg_delivery_item_check</td></tr>
+  <tr><td>Save a delivery</td><td>Status becomes Partially Delivered or Delivered</td><td class="mono">trg_request_progress</td></tr>
+  <tr><td>Use more than on hand</td><td>No negative stock</td><td class="mono">trg_issue_stock_check</td></tr>
+  <tr><td>Request a material that is already on a pending request for the same project</td><td>No duplicate pending requests</td><td class="mono">trg_request_duplicate_check</td></tr>
+  <tr><td>Correct a delivery or usage record later (database only)</td><td>Edits are checked like new records; delivery lines are never deleted</td><td class="mono">trg_delivery_item_update_check, trg_issue_update_check</td></tr>
+  <tr><td>Enter the same DR twice</td><td>One record per supplier receipt</td><td class="mono">UNIQUE uq_supplier_dr</td></tr>
+ </tbody></table></div></div>`;
+V.help.init=()=>{$('#tourAgain').onclick=startTour};
+
+function success(title,msg,btns){
+  $('#view').innerHTML=`<div class="card center" style="max-width:560px;margin:30px auto"><div class="check"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="38" fill="none" stroke="var(--ok)" stroke-width="5" id="ckc"/><path d="M25 43l11 11 23-25" fill="none" stroke="var(--ok)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" id="ckp"/></svg></div><h2>${title}</h2><p class="muted">${msg}</p><div class="actions" style="justify-content:center">${btns.map(([k,t],i)=>`<button class="${i?'ghost':'alt'}" data-go="${k}">${t}</button>`).join('')}</div></div>`;
+  drawNav(curPage);moveInd();bindCommon();window.scrollTo(0,0);
+  if(HAS){for(const id of ['#ckc','#ckp']){const e=$(id),L=e.getTotalLength();gsap.fromTo(e,{strokeDasharray:L,strokeDashoffset:L},{strokeDashoffset:0,duration:.6,delay:id==='#ckp'?.35:0,ease:'power2.out'})}gsap.fromTo('#view .card',{scale:.9,opacity:0},{scale:1,opacity:1,duration:.45,ease:'back.out(1.7)'})}
+}
+
+/* ---------- Database page (for advisers): schema, live rows, rules, script, session SQL ---------- */
+const SQL_MAIN=document.getElementById('sqlMain').textContent.replace(/^\n/,'');
+const SQL_TESTS=document.getElementById('sqlTests').textContent.replace(/^\n/,'');
+const SQL_RUN=document.getElementById('sqlRun').textContent.replace(/^\n/,'');
+const SQL_LINES=SQL_MAIN.split('\n');
+const KW=new Set('ADD AFTER ALL AND AS ASC AUTO_INCREMENT BEFORE BEGIN BY CALL CASE CHARACTER CHECK COLLATE COMMIT CONSTRAINT CREATE DATABASE DECLARE DEFAULT DELETE DELIMITER DESC DISTINCT DROP EACH ELSE END EXISTS EXIT FOR FOREIGN FROM GROUP HANDLER IF IN INDEX INNER INSERT INTO IS JOIN KEY LEFT LIMIT NEW NOT NULL ON OR ORDER PRIMARY PROCEDURE REFERENCES RESIGNAL ROLLBACK ROW SELECT SET SIGNAL SQLEXCEPTION SQLSTATE START THEN TRANSACTION TRIGGER UNIQUE UPDATE USE VALUES VIEW WHERE MESSAGE_TEXT UPDATE'.split(' '));
+const TY=new Set('INT VARCHAR DECIMAL DATE CHAR TEXT utf8mb4 utf8mb4_general_ci'.split(' '));
+const FN=new Set('COALESCE SUM COUNT MAX MIN CAST IF LAST_INSERT_ID CURDATE'.split(' '));
+function hl(src){
+  const re=/(--[^\n]*)|('(?:[^'\\]|\\.)*')|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_][A-Za-z0-9_]*)\b/g;let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));last=re.lastIndex;
+    if(m[1])out+=`<span class="c">${esc(m[1])}</span>`;else if(m[2])out+=`<span class="s">${esc(m[2])}</span>`;else if(m[3])out+=`<span class="nu">${m[3]}</span>`;
+    else{const w=m[4],u=w.toUpperCase();out+=KW.has(u)?`<span class="k">${w}</span>`:TY.has(w)||TY.has(u)?`<span class="t">${w}</span>`:FN.has(u)?`<span class="f">${w}</span>`:esc(w)}}
+  return out+esc(src.slice(last));
+}
+const codeBlock=(src,{lines=false,start=1,id='',max=''}={})=>{const body=lines?src.split('\n').map((l,i)=>`<span class="ln" id="${id?id+'-':''}L${start+i}"><i>${start+i}</i>${hl(l)||' '}</span>`).join(''):hl(src);
+  return `<div class="codewrap"><button type="button" class="small ghost copyc" data-copy="${encodeURIComponent(src)}">${ic('copy')} Copy</button><pre class="code${lines?' nums':''}" ${max?`style="max-height:${max}"`:''}><code>${body}</code></pre></div>`};
+/* find the source of one object by name, with its leading comment lines */
+function objSrc(kind,name){
+  const i=SQL_LINES.findIndex(l=>new RegExp(`^CREATE ${kind} ${name}\\b`).test(l));if(i<0)return {src:'',line:0};
+  let s=i;while(s>0&&SQL_LINES[s-1].startsWith('--')&&!/^-- -{5}|^-- ={5}/.test(SQL_LINES[s-1]))s--;
+  let e=i;const endRe=kind==='TABLE'?/^\);/:kind==='VIEW'?/;\s*$/:/^END\/\//;while(e<SQL_LINES.length-1&&!endRe.test(SQL_LINES[e]))e++;
+  return {src:SQL_LINES.slice(s,e+1).join('\n'),line:s+1};
+}
+/* parse CREATE TABLE blocks so the browser always matches the script */
+const TABLES=(()=>{const out=[];
+  for(const [,name] of SQL_MAIN.matchAll(/^CREATE TABLE (\w+) \(/gm)){const {src,line}=objSrc('TABLE',name);const cols=[],cons=[];
+    for(const raw of src.split('\n').slice(1)){const l=raw.trim().replace(/,$/,'');if(!l||l.startsWith('--')||l===');'||l.startsWith('CREATE'))continue;
+      if(l.startsWith('CONSTRAINT')){const m=l.match(/^CONSTRAINT (\w+) (UNIQUE|CHECK|FOREIGN KEY)\s*(.*)$/);if(m){const fk=m[3].match(/^\((\w+)\) REFERENCES (\w+)\((\w+)\)/);cons.push({name:m[1],kind:m[2],def:m[3],fk:fk?{col:fk[1],table:fk[2],ref:fk[3]}:null})}continue}
+      const m=l.match(/^(\w+)\s+([A-Z]+(?:\([\d,]+\))?)\s*(.*)$/);if(m)cols.push({name:m[1],type:m[2],rest:m[3]});}
+    out.push({name,cols,cons,src,line})}
+  return out})();
+const TDESC={Project:'One row per construction project of the firm.',MaterialCategory:'Lookup list of material categories, stored once (3NF).',Material:'The material catalog: code, name and unit.',Supplier:'Companies that deliver materials.',Employee:'Staff and their role, used for requester, approver, receiver and issuer.',MaterialRequest:'Request header: which project, who asked, when it is needed, and its status.',RequestItem:'Request lines: one row per material and quantity requested.',Delivery:'One row per supplier delivery receipt (DR) against a request.',DeliveryItem:'Delivery lines: quantity received and unit cost for one request line.',MaterialIssue:'Materials released from the site store to the work (usage).'};
+const OBJS=[
+ {kind:'TRIGGER',name:'trg_delivery_check',type:'Trigger · BEFORE INSERT ON Delivery',plain:'Refuses a delivery for a request that is not approved, or dated before the approval.',page:'receive',tests:[6,7]},
+ {kind:'TRIGGER',name:'trg_delivery_item_check',type:'Trigger · BEFORE INSERT ON DeliveryItem',plain:'Refuses a delivery line from another request, or one that exceeds the outstanding quantity.',page:'receive',tests:[9,12]},
+ {kind:'TRIGGER',name:'trg_request_progress',type:'Trigger · AFTER INSERT ON DeliveryItem',plain:'Sets the request to Partially Delivered or Delivered after every delivery line.',page:'receive',tests:[8,10]},
+ {kind:'TRIGGER',name:'trg_issue_stock_check',type:'Trigger · BEFORE INSERT ON MaterialIssue',plain:'Refuses usage larger than the project’s stock on hand.',page:'use',tests:[11]},
+ {kind:'TRIGGER',name:'trg_request_duplicate_check',type:'Trigger · BEFORE INSERT ON RequestItem',plain:'Refuses a material that is already on another pending request for the same project.',page:'request',tests:[13,14]},
+ {kind:'TRIGGER',name:'trg_delivery_item_update_check',type:'Trigger · BEFORE UPDATE ON DeliveryItem',plain:'Checks a corrected delivery line: it cannot be moved, cannot exceed what was requested, and cannot leave negative stock.',page:'receive',tests:[15,16,17]},
+ {kind:'TRIGGER',name:'trg_request_progress_update',type:'Trigger · AFTER UPDATE ON DeliveryItem',plain:'Recomputes the request status after a delivery line is corrected.',page:'receive',tests:[16]},
+ {kind:'TRIGGER',name:'trg_delivery_item_no_delete',type:'Trigger · BEFORE DELETE ON DeliveryItem',plain:'Delivery lines are permanent receipt records; they are corrected, never deleted.',page:'receive',tests:[19]},
+ {kind:'TRIGGER',name:'trg_issue_update_check',type:'Trigger · BEFORE UPDATE ON MaterialIssue',plain:'Checks a corrected usage record against stock on hand, like a new one.',page:'use',tests:[18]},
+ {kind:'PROCEDURE',name:'sp_approve_request',type:'Stored procedure · transaction',plain:'Locks the request; approves only a Pending request with items, only by an Engineer or Manager; rolls back on any error.',page:'approve',tests:[3,4,5]},
+ {kind:'VIEW',name:'v_request_status',type:'View',plain:'Each request line with requested, delivered and outstanding quantity.',page:'home',tests:[9]},
+ {kind:'VIEW',name:'v_project_stock',type:'View',plain:'Received, issued and on-hand quantity and cost per project and material.',page:'reports',tests:[11]}
+];
+const TESTS=[[1,'Insert a RequestItem with QtyRequested = 0','Rejected by CHECK','ERROR 4025: CONSTRAINT chk_req_qty failed'],[2,'Insert Material with duplicate code CEM-40','Rejected by UNIQUE',"ERROR 1062: Duplicate entry 'CEM-40' for key 'uq_material_code'"],[3,'CALL sp_approve_request on R4 by a Foreman','Error; R4 stays Pending','ERROR 1644 (45000): Approver must be an Engineer or Manager'],[4,'CALL sp_approve_request on R4 by the Engineer','R4 Approved','Status = Approved, ApprovedBy = 1, DateDecided = 2026-11-17'],[5,'Approve R4 a second time','Error; rollback','ERROR 1644 (45000): Only a Pending request can be approved'],[6,'Delivery against rejected R5','Rejected by trigger','ERROR 1644 (45000): Request is not approved for delivery'],[7,'Delivery for R4 dated before approval','Rejected by trigger','ERROR 1644 (45000): Delivery date is earlier than approval date'],[8,'Deliver 1,000 of 1,500 CHB for R4','Partially Delivered','Status = Partially Delivered'],[9,'Deliver 600 more CHB (500 outstanding)','Rejected by trigger','ERROR 1644 (45000): Quantity exceeds outstanding balance'],[10,'Deliver the balance of R4','Delivered','Status = Delivered'],[11,'Issue 200 CHB with 180 on hand','Rejected by trigger','ERROR 1644 (45000): Insufficient project stock for this issue'],[12,'Delivery line from another request','Rejected by trigger','ERROR 1644 (45000): Item does not belong to this request'],[13,'File R6 for CAD-26-011 with 10 gal latex paint','Accepted, Pending','Status = Pending'],[14,'Second request R7 for the same paint while R6 is Pending','Rejected by trigger','ERROR 1644 (45000): Material is already on a pending request for this project'],[15,'Edit an R4 CHB line from 1,000 to 1,200 (total over 1,500)','Rejected by trigger','ERROR 1644 (45000): Quantity exceeds outstanding balance'],[16,'Correct an R4 CHB line from 500 to 450','Accepted; R4 back to Partially Delivered','Status = Partially Delivered; 50 outstanding'],[17,'Cut the R1 cement receipt from 180 to 50 (150 already used)','Rejected by trigger','ERROR 1644 (45000): Correction would leave negative project stock'],[18,'Edit a CHB issue on CAD-26-014 from 420 to 700 (600 received)','Rejected by trigger','ERROR 1644 (45000): Insufficient project stock for this issue'],[19,'Delete a delivery line','Rejected by trigger','ERROR 1644 (45000): Delivery lines cannot be deleted; correct the quantity instead']];
+/* the app's current data, shaped exactly like the tables */
+function liveRows(t){
+  switch(t){
+   case 'Project':return S.projects.map(p=>[p.id,p.code,p.name,p.client,p.loc,p.type,p.start||'',p.end||'',p.status]);
+   case 'MaterialCategory':return S.categories.map((c,i)=>[i+1,c]);
+   case 'Material':return S.materials.map(m=>[m.id,m.cat,m.code,m.name,m.unit]);
+   case 'Supplier':return S.suppliers.map(s=>[s.id,s.name,s.contact,s.phone,s.addr]);
+   case 'Employee':return S.employees.map(e=>[e.id,e.name,e.role]);
+   case 'MaterialRequest':return S.requests.map(r=>[r.id,r.proj,r.by,r.req,r.need,r.status,r.appr,r.dec]);
+   case 'RequestItem':return S.items.map(i=>[i.id,i.req,i.mat,i.qty]);
+   case 'Delivery':return S.deliveries.map(d=>[d.id,d.req,d.sup,d.dr,d.date,d.by]);
+   case 'DeliveryItem':return S.dlines.map((l,i)=>[i+1,l.del,l.item,l.qty,l.cost]);
+   case 'MaterialIssue':return S.issues.map((x,i)=>[i+1,x.proj,x.mat,x.date,x.qty,x.by,x.purpose]);
+  }return [];
+}
+const SEEDN={Project:4,MaterialCategory:8,Material:15,Supplier:5,Employee:6,MaterialRequest:5,RequestItem:16,Delivery:8,DeliveryItem:12,MaterialIssue:9};
+const cell=v=>'<td>'+(v===null||v===undefined||v===''?'<span class="nul">NULL</span>':typeof v==='number'?`<span class="mono">${v}</span>`:esc(v))+'</td>';
+const q=v=>v===null||v===undefined?'NULL':typeof v==='number'?String(v):"'"+String(v).replace(/'/g,"''")+"'";
+const logSQL=(sql)=>{S.sqlLog=S.sqlLog||[];S.sqlLog.push({at:new Date().toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}),sql});save()};
+
+let dbTab='overview',dbTable='MaterialRequest',dbLive='MaterialRequest';
+V.db=()=>{
+  const tabs={overview:'Overview',tables:'Tables',live:'Live data',rules:'Rules and tests',script:'Full script',session:'Session SQL'};
+  const n=k=>(SQL_MAIN.match(new RegExp('^CREATE '+k+' ','gm'))||[]).length;
+  let body='';
+  if(dbTab==='overview')body=`<div class="kpis"><div class="kpi anim"><b data-count="${n('TABLE')}">${n('TABLE')}</b><span>tables in 3NF</span></div><div class="kpi anim"><b data-count="${n('TRIGGER')}">${n('TRIGGER')}</b><span>triggers</span></div><div class="kpi anim"><b>${n('PROCEDURE')} + ${n('VIEW')}</b><span>procedure + views</span></div><div class="kpi anim"><b>${TESTS.length}/${TESTS.length}</b><span>tests passed on MariaDB 10.11</span></div></div>
+   <div class="g2"><div class="card anim"><h3>Entity-relationship diagram</h3><button type="button" class="imgbtn" id="erdBtn" aria-label="Enlarge the ER diagram"><img src="erd.png" alt="Entity-relationship diagram of the 10 CADTrack tables in crow's foot notation"></button><p class="muted">Crow’s foot notation. Tap to enlarge.</p></div>
+   <div><div class="card anim"><h3>How to check the SQL</h3><ol class="steps"><li>Open the <b>Full script</b> tab and press Copy, or use cadtrack.sql from the submission.</li><li>Run it on a clean MySQL 8 or MariaDB 10.11 server:</li></ol>${codeBlock('mysql -u root -p < cadtrack.sql\nmysql -u root -p --force -t cadtrack < cadtrack_demo_tests.sql')}<ol class="steps" start="3"><li>Compare the output with <b>Rules and tests</b>. Every refusal in the app has a matching test.</li><li>Use the app, then open <b>Session SQL</b> to replay your clicks as SQL.</li></ol></div>
+   <div class="card anim" style="margin-top:16px"><h3>What the design guarantees</h3><ul class="plain"><li>Every quantity traces to a project, a request, a supplier DR and a person (foreign keys, NOT NULL).</li><li>No over-delivery, no negative stock, no delivery on an unapproved request (triggers). The same material cannot sit on two pending requests for one project, and later corrections are checked like new records; delivery lines are never deleted (triggers).</li><li>Approval is all-or-nothing (transaction with ROLLBACK).</li><li>Stock on hand is derived, never stored (view), so it cannot drift.</li></ul></div></div></div>`;
+  if(dbTab==='tables'){const t=TABLES.find(x=>x.name===dbTable)||TABLES[0];const refBy=TABLES.flatMap(x=>x.cons.filter(c=>c.fk&&c.fk.table===t.name).map(c=>`${x.name}.${c.fk.col}`));
+   const keyOf=c=>{const k=[];if(/PRIMARY KEY/.test(c.rest))k.push('<span class="pill s-Approved">PK</span>');const fk=t.cons.find(x=>x.fk&&x.fk.col===c.name);if(fk)k.push(`<button type="button" class="pill s-Partially linkpill" data-tbl="${fk.fk.table}">FK → ${fk.fk.table}</button>`);if(t.cons.some(x=>x.kind==='UNIQUE'&&x.def.replace(/[()]/g,'').split(/,\s*/).length===1&&x.def.includes(c.name)))k.push('<span class="pill s-Pending">UNIQUE</span>');return k.join(' ')};
+   body=`<div class="dbsplit"><nav class="tlist anim" aria-label="Tables">${TABLES.map(x=>`<button type="button" data-tbl="${x.name}" aria-pressed="${x.name===t.name}"><span>${x.name}</span><em>${x.cols.length}</em></button>`).join('')}</nav>
+    <div class="card anim"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:start"><div><h3 style="margin:0" class="mono" >${t.name}</h3><p class="muted" style="margin:4px 0 12px">${TDESC[t.name]||''}</p></div><button class="small ghost" data-livego="${t.name}">See its rows</button></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th><th>Default / extra</th></tr></thead><tbody>${t.cols.map(c=>`<tr><td class="mono"><b>${c.name}</b></td><td class="mono">${c.type}</td><td>${/NOT NULL|PRIMARY KEY/.test(c.rest)?'No':'Yes'}</td><td>${keyOf(c)}</td><td class="mono">${esc(c.rest.replace(/PRIMARY KEY|NOT NULL/g,'').trim())||'—'}</td></tr>`).join('')}</tbody></table></div>
+    <h3 style="margin-top:18px">Named constraints</h3>${t.cons.length?`<table class="stack"><thead><tr><th>Name</th><th>Kind</th><th>Definition</th></tr></thead><tbody>${t.cons.map(c=>`<tr><td class="mono">${c.name}</td><td>${c.kind}</td><td class="mono">${esc(c.def)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Primary key only.</p>'}
+    <p class="muted" style="margin-top:12px">Referenced by: ${refBy.length?refBy.map(r=>`<span class="mono">${r}</span>`).join(', '):'no other table'}.</p>
+    <details style="margin-top:8px" open><summary><b>CREATE TABLE statement</b> <span class="muted">(script line ${t.line})</span></summary>${codeBlock(t.src)}</details></div></div>`;}
+  if(dbTab==='live'){const t=TABLES.find(x=>x.name===dbLive)||TABLES[0];const rows=liveRows(t.name),seed=SEEDN[t.name]||rows.length;
+   const views={v_request_status:()=>S.items.map(i=>{const r=R(i.req),m=M(i.mat),d=received(i.id);return [i.req,P(r.proj).code,r.status,r.need,m.code,m.name,m.unit,i.qty,d,i.qty-d]}),v_project_stock:()=>stockRows().map(x=>[x.p.code,x.m.code,x.m.name,x.m.unit,x.inQ,x.outQ,x.on,Math.round(x.cost*100)/100])};
+   const vcols={v_request_status:['RequestID','ProjectCode','RequestStatus','DateNeeded','MaterialCode','MaterialName','Unit','QtyRequested','QtyDelivered','QtyOutstanding'],v_project_stock:['ProjectCode','MaterialCode','MaterialName','Unit','QtyIn','QtyIssued','QtyOnHand','CostPHP']};
+   const isView=dbLive.startsWith('v_');const cols=isView?vcols[dbLive]:t.cols.map(c=>c.name);const data=isView?views[dbLive]():rows;
+   body=`<p class="lead anim" style="margin-bottom:10px">The app’s current data, laid out exactly as the tables in cadtrack.sql. Rows you add in the app appear here at once, marked <span class="pill s-Pending">new</span>.</p>
+    <div class="tabs anim">${TABLES.map(x=>`<button aria-selected="${!isView&&x.name===t.name}" data-live="${x.name}">${x.name}</button>`).join('')}${Object.keys(views).map(v=>`<button aria-selected="${dbLive===v}" data-live="${v}" class="mono">${v}</button>`).join('')}</div>
+    <div class="card anim">${codeBlock(`SELECT * FROM ${isView?dbLive:t.name};`)}<p class="muted" style="margin:8px 0">${data.length} row(s)${isView?' · computed from the tables, like the SQL view':''}</p>
+    <div class="scroll"><table class="rows"><thead><tr>${cols.map(c=>`<th class="mono">${c}</th>`).join('')}</tr></thead><tbody>${data.map((r,i)=>`<tr class="${!isView&&i>=seed?'newrow':''}">${r.map(cell).join('')}${!isView&&i>=seed?'<td><span class="pill s-Pending">new</span></td>':''}</tr>`).join('')}</tbody></table></div></div>`;}
+  if(dbTab==='rules')body=`<div class="grid">${OBJS.map(o=>{const {src,line}=objSrc(o.kind,o.name);return `<div class="card anim"><span class="muted" style="font-weight:700;color:var(--orange)">${o.type}</span><h3 class="mono" style="margin:4px 0 6px">${o.name}</h3><p style="margin:0 0 8px">${o.plain}</p><p class="muted">Tests: ${o.tests.map(n=>`<span class="pill s-Delivered">#${n} pass</span>`).join(' ')} · script line ${line}</p><details><summary><b>Show SQL</b></summary>${codeBlock(src,{max:'320px'})}</details><div class="actions" style="margin-top:8px"><button class="small ghost" data-go="${o.page}">See it in the app ${ic('arrow')}</button></div></div>`}).join('')}</div>
+   <div class="card anim" style="margin-top:16px"><h3>Test plan and results (clean MariaDB 10.11)</h3><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Test</th><th>Expected</th><th>Actual database response</th><th>Result</th></tr></thead><tbody>${TESTS.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td><td class="mono">${esc(t[3])}</td><td><span class="pill s-Delivered">Pass</span></td></tr>`).join('')}</tbody></table></div>
+   <details style="margin-top:10px"><summary><b>Test script (cadtrack_demo_tests.sql)</b></summary>${codeBlock(SQL_TESTS,{lines:true,id:'t',max:'420px'})}</details>
+   <details style="margin-top:6px"><summary><b>Raw test output (cadtrack_test_run.txt)</b></summary><pre class="code" style="max-height:420px"><code>${esc(SQL_RUN)}</code></pre></details></div>`;
+  if(dbTab==='script'){const marks=[];SQL_LINES.forEach((l,i)=>{const m=l.match(/^CREATE (TABLE|TRIGGER|PROCEDURE|VIEW) (\w+)/);if(m)marks.push([i+1,m[1],m[2]]);if(/^-- \d\. /.test(l))marks.push([i+1,'SECTION',l.replace(/^-- /,'')])});
+   body=`<div class="card anim"><div class="f2" style="align-items:end"><div class="field" style="margin:0"><label for="jump">Jump to</label><select id="jump">${marks.map(([n,k,name])=>`<option value="${n}">${k==='SECTION'?'— '+name+' —':`${k.toLowerCase()} ${name}`} · line ${n}</option>`).join('')}</select></div><div class="field" style="margin:0"><label for="find">Find in script</label><input id="find" placeholder="e.g. chk_req_qty" autocomplete="off"></div></div><p class="muted" id="findMsg" style="margin:8px 0 0">${SQL_LINES.length} lines · MySQL 8 / MariaDB 10.11 syntax</p></div>
+    <div class="card anim" style="margin-top:12px;padding:0">${codeBlock(SQL_MAIN,{lines:true,max:'70vh'})}</div>`;}
+  if(dbTab==='session'){const log=S.sqlLog||[];
+   body=`<p class="lead anim" style="margin-bottom:12px">Each action you complete in the app is written here as the SQL statement it stands for. Load cadtrack.sql on a clean server, then paste these in the same order to reproduce your session in a real database.</p>
+    <div class="card anim">${log.length?codeBlock('USE cadtrack;\n\n'+log.map(l=>`-- ${l.at}\n${l.sql}`).join('\n\n'),{lines:true,max:'60vh'})+`<div class="actions"><button class="small danger" id="clrLog">Clear session SQL</button></div>`:emptyState('No actions yet. File a request, approve it, receive a delivery or record usage, then come back.',`<button class="small" data-go="request">${ic('plus')} File a request</button>`)}</div>`;}
+  return `<h2 class="anim">Database</h2><p class="lead anim">Everything an adviser needs to check the SQL behind CADTrack: the schema, the rules, the tests, the full script, and the data the app is holding right now.</p>
+  <div class="tabs anim" role="tablist">${Object.entries(tabs).map(([k,t])=>`<button role="tab" aria-selected="${k===dbTab}" data-dbt="${k}">${t}</button>`).join('')}</div>${body}`;
+};
+V.db.init=()=>{
+  $$('[data-dbt]').forEach(b=>b.onclick=()=>{dbTab=b.dataset.dbt;go('db',true);animateIn(false)});
+  $$('[data-tbl]').forEach(b=>b.onclick=()=>{dbTable=b.dataset.tbl;dbTab='tables';go('db',true)});
+  $$('[data-livego]').forEach(b=>b.onclick=()=>{dbLive=b.dataset.livego;dbTab='live';go('db',true)});
+  $$('[data-live]').forEach(b=>b.onclick=()=>{dbLive=b.dataset.live;go('db',true)});
+  $$('.copyc').forEach(b=>b.onclick=async()=>{const t=decodeURIComponent(b.dataset.copy);try{await navigator.clipboard.writeText(t);toast('Copied to the clipboard.','ok')}catch(e){const pre=b.nextElementSibling;const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selected. Press Ctrl+C (or Cmd+C) to copy.')}});
+  const eb=$('#erdBtn');if(eb)eb.onclick=()=>{modal('<h3>Entity-relationship diagram</h3><img src="erd.png" alt="ER diagram" style="width:100%;height:auto">',null);$('#dlg').style.width='min(900px,100%)'};
+  const cl=$('#clrLog');if(cl)cl.onclick=()=>modal('<h3>Clear session SQL?</h3><p class="muted">The statement list is cleared. Your app data stays.</p>',()=>{S.sqlLog=[];save();go('db',true)},'Clear','danger');
+  const goLine=n=>{const el=document.getElementById('L'+n);if(!el)return;$$('.ln.hit').forEach(x=>x.classList.remove('hit'));el.classList.add('hit');const pre=el.closest('pre');pre.scrollTop=el.offsetTop-pre.offsetTop-40;if(HAS)gsap.fromTo(el,{backgroundColor:'rgba(232,115,12,.45)'},{backgroundColor:'rgba(232,115,12,.15)',duration:1})};
+  const j=$('#jump');if(j)j.onchange=()=>goLine(+j.value);
+  const f=$('#find');if(f){let idx=0;f.oninput=()=>{idx=0;find()};f.onkeydown=e=>{if(e.key==='Enter'){idx++;find()}};
+    function find(){const s=f.value.trim().toLowerCase();if(!s){$('#findMsg').textContent=`${SQL_LINES.length} lines`;return}const hits=SQL_LINES.map((l,i)=>l.toLowerCase().includes(s)?i+1:0).filter(Boolean);$('#findMsg').textContent=hits.length?`${hits.length} match(es) · showing ${idx%hits.length+1} · press Enter for next`:'No match';if(hits.length)goLine(hits[idx%hits.length])}}
+};
+
+/* ---------- router ---------- */
+let curPage=null;
+function bindCommon(){
+  $$('[data-go]').forEach(b=>b.onclick=()=>{if(location.hash==='#'+b.dataset.go)go(b.dataset.go);else location.hash=b.dataset.go});
+  $$('[data-switch]').forEach(b=>b.onclick=()=>{setActor(+b.dataset.switch);go(curPage,true)});
+  $$('[data-hide]').forEach(b=>b.onclick=()=>{const k=b.dataset.hide;S.hideGuide[k]=true;save();const g=$('#g-'+k);G.to(g,{height:0,opacity:0,marginBottom:0,paddingTop:0,paddingBottom:0,duration:.3,onComplete:()=>g.remove()})});
+}
+function animateIn(quick){
+  if(HAS&&!quick)gsap.fromTo('#view .anim',{y:18,opacity:0},{y:0,opacity:1,duration:.45,stagger:.045,ease:'power2.out',clearProps:'transform'});
+  $$('#view .bar i[data-w]').forEach((b,i)=>{const w=Math.max(0,Math.min(100,+b.dataset.w||0))+'%';if(HAS)gsap.fromTo(b,{width:0},{width:w,duration:.9,delay:(quick?0:.15)+i*.03,ease:'power3.out'});else b.style.width=w});
+  if(HAS&&!quick)$$('#view [data-count]').forEach(el=>{const to=+el.dataset.count;if(!isFinite(to))return;const o={v:0},isP=el.dataset.peso;gsap.to(o,{v:to,duration:1.1,ease:'power2.out',onUpdate:()=>{el.textContent=isP?peso(o.v,0):fmt(Math.round(o.v))}})});
+}
+function go(page,quick){
+  if(!V[page])page='home';
+  const changed=page!==curPage;curPage=page;
+  const p=PAGES[page];$('#ptitle').textContent=p.t;$('#psub').textContent=p.sub;document.title=p.t+' · CADTrack';
+  $('#view').innerHTML=V[page]()+`<p class="foot">CADTrack demo for CE SPEC 412. Sample data are illustrative and mirror cadtrack.sql. Demo date ${dt(TODAY)}.</p>`;
+  drawNav(page);moveInd();bindCommon();if(V[page].init)V[page].init();animateIn(quick&&!changed);
+  document.body.classList.remove('navopen');
+  if(changed){window.scrollTo(0,0);if(HAS)gsap.fromTo('.ttl',{y:8,opacity:0},{y:0,opacity:1,duration:.35})}
+}
+addEventListener('hashchange',()=>go(location.hash.slice(1)||'home'));
+
+/* ---------- guided tour ---------- */
+const TOUR=[
+ ['#side','This is the menu','The four daily steps are listed in order: Request, Approve, Receive, Use. Orange numbers show work that is waiting.'],
+ ['#actorBox','Who are you?','Pick the person using the app. Foremen request, engineers approve, the warehouse receives. Switch anytime to try each role.'],
+ ['#flow','Start here every day','The highlighted step is where work is waiting. Press its button to go straight there.'],
+ ['#helpBtn','Stuck?','Help explains every word and every error message. Dotted words show a definition when you tap them.']
+];
+let ti=0;
+function startTour(){if(curPage!=='home'){location.hash='home';setTimeout(startTour,500);return}ti=0;$('#tour').style.display='block';G.fromTo('#tour',{opacity:0},{opacity:1,duration:.25});showTip()}
+function endTour(){S.tourDone=true;save();document.body.classList.remove('navopen');G.to('#tour',{opacity:0,duration:.2,onComplete:()=>{$('#tour').style.display='none'}})}
+function showTip(){
+  const [sel,t,d]=TOUR[ti],el=$(sel);if(!el)return endTour();
+  const mobileSide=sel==='#side'&&innerWidth<=900;
+  document.body.classList.toggle('navopen',mobileSide);
+  setTimeout(()=>{const r=el.getBoundingClientRect(),pad=6,spot=$('#spot'),tip=$('#tip');
+    const box={left:r.left-pad,top:Math.max(0,r.top-pad),width:r.width+pad*2,height:Math.min(r.height+pad*2,innerHeight)};
+    if(HAS)gsap.to(spot,{left:box.left,top:box.top,width:box.width,height:box.height,duration:.45,ease:'power3.inOut'});else Object.assign(spot.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',height:box.height+'px'});
+    tip.innerHTML=`<b style="font:700 20px 'Barlow Condensed',sans-serif">${t}</b><p>${d}</p><div class="row"><span class="muted">${ti+1} of ${TOUR.length}</span><button class="small ghost" id="tSkip">Skip</button>${ti?'<button class="small ghost" id="tBack">Back</button>':''}<button class="small alt" id="tNext">${ti===TOUR.length-1?'Finish':'Next'}</button></div>`;
+    const tw=Math.min(340,innerWidth-24);let x=r.right+14,y=r.top;
+    if(sel==='#side'){x=Math.min(r.right+14,innerWidth-tw-12);y=140}
+    else if(x+tw>innerWidth-12){x=Math.max(12,Math.min(r.right-tw,innerWidth-tw-12));y=r.bottom+14;if(y+180>innerHeight)y=Math.max(12,r.top-200)}
+    tip.style.left=x+'px';tip.style.top=Math.max(12,Math.min(y,innerHeight-210))+'px';
+    G.fromTo(tip,{opacity:0,y:8},{opacity:1,y:0,duration:.3,delay:.15});
+    $('#tNext').onclick=()=>{if(ti<TOUR.length-1){ti++;showTip()}else{endTour();toast('You are ready. Try filing a request from Step 1.','ok')}};
+    $('#tSkip').onclick=endTour;
+    const bk=$('#tBack');if(bk)bk.onclick=()=>{ti--;showTip()};
+  },mobileSide?300:80);
+}
+
+/* ---------- wiring ---------- */
+$('#actor').onchange=e=>{setActor(+e.target.value);go(curPage,true)};
+$('#burger').onclick=()=>document.body.classList.add('navopen');
+$('#scrim').onclick=()=>document.body.classList.remove('navopen');
+$('#helpBtn').onclick=()=>{location.hash='help'};
+$('#tourBtn').onclick=startTour;
+$('#resetBtn').onclick=()=>modal('<h3>Reset demo data?</h3><p class="muted">Everything you added in this browser will be removed and the sample data will come back.</p>',()=>{S=clone(SEED);S.tourDone=true;save();cart=[];recvReq=null;drawActor();go('home');toast('Demo data restored.','ok')},'Reset','danger');
+$('#today').textContent='Demo date · '+dt(TODAY);
+addEventListener('resize',()=>{lastInd={1:null,2:null};moveInd()});
+
+/* ---------- loading screen ---------- */
+drawActor();
+const firstTour=!S.tourDone&&!navigator.webdriver;
+if(HAS){
+  const msgs=['Laying the foundation…','Stacking hollow blocks…','Counting deliveries…','Ready.'];
+  go(location.hash.slice(1)||'home',true);
+  const tl=gsap.timeline({onComplete:()=>{animateIn(false);if(firstTour)setTimeout(startTour,700)}});
+  tl.from('#blocks > g',{y:-140,opacity:0,duration:.5,stagger:.12,ease:'bounce.out'})
+    .to('#lfill',{width:'100%',duration:1.3,ease:'power1.inOut',onUpdate(){$('#ltext').textContent=msgs[Math.min(3,Math.floor(this.progress()*4))]}},.1)
+    .to('#loader',{yPercent:-100,duration:.55,ease:'power3.inOut'},'+=.15')
+    .set('#loader',{display:'none'})
+    .from('aside',{x:-40,opacity:0,duration:.45,ease:'power2.out',clearProps:'transform,opacity'},'-=.3')
+    .from('header.top',{y:-20,opacity:0,duration:.4,clearProps:'transform,opacity'},'<')
+    .from('.nav a',{x:-14,opacity:0,stagger:.04,duration:.3,clearProps:'transform,opacity'},'<.1');
+}else{$('#lfill').style.width='100%';setTimeout(()=>{$('#loader').style.display='none';go(location.hash.slice(1)||'home');if(firstTour)setTimeout(startTour,300)},RM?200:400)}
+}
+</script>
+</body>
+</html>
